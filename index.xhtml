@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="id" lang="id">
+    <head>
+        <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Beranda - ATLOF</title>
+        <link rel="icon" type="image/svg+xml" href="images/logo-atlof-ikon.svg" />
+        <link rel="preload" href="fonts/IBMPlexSans-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous" />
+        <link rel="preload" href="fonts/Poppins-400-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous" />
+        <link rel="preload" href="fonts/IBMPlexMono-400-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous" />
+        <link rel="preload" href="fonts/IBMPlexMono-600-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous" />
+        <link rel="stylesheet" type="text/css" href="css/style.css" />
+    </head>
+
+    <body>
+        <div class="header-utama">
+            <div class="container navbar">
+                <div class="logo">
+                    <img src="images/logo-atlof-ikon.svg" alt="" />
+                    <span>ATLOF<small>Atma Lost &amp; Found</small></span>
+                </div>
+                <div class="menu-links">
+                    <a href="index.xhtml" class="aktif">Beranda</a>
+                    <a href="katalog.xhtml">Katalog</a>
+                    <a href="buat_laporan.xhtml">Buat Laporan</a>
+                    <a href="laporan_saya.xhtml">Laporan Saya</a>
+                </div>
+                <div class="menu-akun" id="menu-akun">
+                    <a href="login.xhtml" class="tombol tombol-outline tombol-kecil">Masuk</a>
+                    <a href="pendaftaran.xhtml" class="tombol tombol-kuning tombol-kecil">Daftar</a>
+                </div>
+            </div>
+        </div>
+        <div>
+            <div class="hero">
+                <div class="container hero-isi">
+                    <h1>
+                        Ada barang yang hilang? Cari dan laporkan langsung di
+                        <span class="teks-emas">ATLOF.</span>
+                    </h1>
+                    <p>
+                        Temukan informasi barang hilang dan ditemukan di lingkungan kampus. Bantu barang kembali kepada pemiliknya dengan lebih mudah.
+                    </p>
+                    <div class="aksi" id="aksi-beranda-tamu">
+                        <a class="tombol tombol-kuning" href="login.xhtml?tujuan=katalog.xhtml">Masuk atau daftar untuk mulai</a>
+                    </div>
+                    <div class="aksi" id="aksi-beranda-masuk" style="display: none">
+                        <a class="tombol tombol-kuning" href="katalog.xhtml">Lihat katalog</a>
+                        <a class="tombol tombol-putih" href="buat_laporan.xhtml">Buat laporan</a>
+                    </div>
+                </div>
+            </div>
+            <div class="container bagian bagian-cara" id="bagian-cara">
+                <div class="judul-terpusat">
+                    <h2>Kenali Bagaimana ATLOF Bekerja</h2>
+                    <p>Gunakan ATLOF untuk membantu menemukan dan mengembalikan barang yang hilang di lingkungan kampus Atma Jaya.</p>
+                </div>
+                <div class="tiga-langkah">
+                    <div class="kartu-langkah">
+                        <span class="nomor-langkah">01</span>
+                        <h3>Masuk ke akunmu</h3>
+                        <p>Gunakan akun ATLOF untuk mengakses daftar barang dan membuat laporan.</p>
+                    </div>
+                    <div class="kartu-langkah">
+                        <span class="nomor-langkah">02</span>
+                        <h3>Cari atau laporkan</h3>
+                        <p>Telusuri katalog berdasarkan kategori dan kampus, atau buat laporan baru.</p>
+                    </div>
+                    <div class="kartu-langkah">
+                        <span class="nomor-langkah">03</span>
+                        <h3>Hubungi pelapor</h3>
+                        <p>Gunakan Microsoft Teams dan lakukan verifikasi kepemilikan sebelum menyerahkan barang.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="container bagian bagian-terbaru" id="bagian-terbaru" style="display: none">
+                <div class="judul-bagian">
+                    <div>
+                        <h2>Laporan barang terbaru</h2>
+                        <p class="teks-abu">Temukan informasi barang hilang dan barang ditemukan.</p>
+                    </div>
+                    <a class="tombol tombol-outline" href="katalog.xhtml">Buka katalog &#8594;</a>
+                </div>
+                <div id="barang-terbaru" class="grid-barang"></div>
+                <p id="tidak-ada-terbaru" class="bantuan" style="display: none">
+                    Belum ada laporan terbaru. Jadilah yang pertama berbagi informasi di ATLOF.
+                </p>
+            </div>
+        </div>
+        <div class="footer-utama">
+            <div class="container footer-isi">
+                <div class="footer-tentang">
+                    <div class="footer-merk">
+                        <h3>ATLOF</h3>
+                    </div>
+                    <p>Atma Lost &amp; Found membantu warga kampus saling berbagi informasi tentang barang hilang dan ditemukan.</p>
+                    <span class="teks-emas">Temukan kembali, bantu kembali.</span>
+                </div>
+                <div class="footer-menu">
+                    <h4>Jelajahi ATLOF</h4>
+                    <a href="index.xhtml">Beranda</a>
+                    <a href="katalog.xhtml">Cari barang</a>
+                    <a href="buat_laporan.xhtml">Buat laporan</a>
+                    <a href="laporan_saya.xhtml">Kelola laporan</a>
+                </div>
+                <div class="footer-kampus">
+                    <div>
+                        <strong>Untuk Lingkungan Kampus</strong>
+                        <p>Universitas Atma Jaya Yogyakarta</p>
+                        <small>Kontak pelapor melalui Microsoft Teams. Pengembalian barang dilakukan dengan verifikasi kepemilikan.</small>
+                    </div>
+                </div>
+            </div>
+            <div class="container footer-bawah">
+                <span>&#169; 2026 ATLOF &#183; Atma Lost &amp; Found</span>
+            </div>
+        </div>
+        <script type="text/javascript" src="js/app.js"></script>
+    </body>
+</html>

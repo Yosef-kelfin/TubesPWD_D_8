@@ -1,0 +1,9 @@
+{
+    "name": "atlof_frontend_revisi_5/app",
+    "description": "Project PHP",
+    "type": "project",
+    "license": "proprietary",
+    "require-dev": {
+        "laravel/pint": "^1.32"
+    }
+}
