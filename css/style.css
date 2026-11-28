@@ -1024,9 +1024,9 @@ label.centang {
     font-weight: bold;
 }
 
-/* Emas lebih terang di atas hero biru agar tetap lolos kontras AA. */
+/* Kata "ATLOF" di hero mengikuti warna emas yang sama dengan navbar dan footer. */
 .hero .teks-emas {
-    color: var(--warna-emas-terang);
+    color: var(--warna-emas);
 }
 
 .judul-terpusat {

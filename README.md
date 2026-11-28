@@ -33,7 +33,7 @@ Cakupan dokumen:
 18. [Contoh kombinasi class](#18-contoh-kombinasi-class)
 19. [Catatan penting](#19-catatan-penting)
 20. [Perawatan CSS](#20-perawatan-css)
-21. [Riwayat revisi](#21-riwayat-revisi)
+21. [Riwayat revisi](riwayat_revisi.md)
 
 ## 1. Ringkasan
 
@@ -527,17 +527,18 @@ proses_daftar.php
   2. cek email duplikat
   3. password_hash()
   4. INSERT INTO users
-  5. session_regenerate_id(true)
-  6. isi $_SESSION
-  7. balas JSON { status, user, redirect }
+  5. balas JSON { status, user, redirect }
         │
         ▼
 js/app.js
-  - simpan sesi lokal
-  - redirect ke halaman tujuan
+  - tidak membuat sesi masuk otomatis
+  - redirect ke login.xhtml?pesan=...&email=...
+    dengan email sudah terisi
 ```
 
-Jika `proses_daftar.php` tidak dapat dihubungi, `app.js` menjalankan `fallbackDaftarOffline()` dan menyimpan akun di `localStorage.atlofAkunLokal`. Akun ini hanya untuk mode offline.
+Setelah pendaftaran berhasil, pengguna **belum otomatis masuk**. Halaman login menampilkan pesan sukses dan kolom email sudah terisi dengan alamat yang baru didaftarkan, sehingga pengguna tinggal memasukkan password akun tersebut.
+
+Jika `proses_daftar.php` tidak dapat dihubungi, `app.js` menjalankan `fallbackDaftarOffline()` dan menyimpan akun di `localStorage.atlofAkunLokal`. Akun ini hanya untuk mode offline, lalu tetap diarahkan ke form login dengan email terisi.
 
 ### 6.5 Alur logout
 
@@ -816,7 +817,7 @@ Pengecekan di browser dilakukan `cekAksesHalaman()`. Pengecekan sebenarnya tetap
 
 - Login Admin CS → `admin_cs.xhtml`.
 - Login pengguna → `index.xhtml`. Parameter `?tujuan=...` masih dikirim, tetapi tidak lagi dipakai untuk redirect login.
-- Pendaftaran → nilai `?tujuan=...` yang dikirim form, atau `index.xhtml` bila kosong.
+- Pendaftaran → `login.xhtml?pesan=...&email=...`; pengguna belum otomatis masuk dan email sudah terisi di form login.
 - Tamu membuka halaman khusus → `akses_akun.xhtml?tujuan=<halaman>`.
 - Tombol hero **Masuk atau daftar untuk mulai** di beranda → `login.xhtml?tujuan=katalog.xhtml`, langsung ke form login. Halaman `akses_akun.xhtml` hanya dipakai sebagai gerbang saat tamu membuka halaman khusus; tidak lagi dipakai sebagai tujuan CTA beranda.
 - Pengguna biasa membuka halaman admin → `index.xhtml`.
@@ -1475,7 +1476,7 @@ Nomor WhatsApp tidak dicetak di halaman detail. ID `detail-nomor` sudah dihapus.
 | ID                    | Fungsi                             |
 | --------------------- | ---------------------------------- |
 | `menu-akun`           | Wadah tombol akun di header        |
-| `input-tujuan-daftar` | Halaman tujuan setelah pendaftaran |
+| `input-tujuan-daftar` | Halaman tujuan yang dikirim form; setelah berhasil tetap diarahkan ke form login |
 | `form-daftar`         | Form pendaftaran akun              |
 | `nama`                | Input nama lengkap                 |
 | `email`               | Input email                        |
@@ -1815,8 +1816,8 @@ Warna utama didefinisikan sebagai token di `:root` `css/style.css`:
 | ----------------------- | --------- | ------------------------------------------------------------------ |
 | `--warna-primer`        | `#0B467A` | Header, footer, identitas utama                                    |
 | `--warna-primer-terang` | `#0a5896` | Hero, tautan, focus ring                                           |
-| `--warna-emas`          | `#f3ad1b` | Logo, tombol kuning, garis menu aktif                              |
-| `--warna-emas-terang`   | `#ffc94d` | Teks emas di atas hero (kontras 4.81:1)                            |
+| `--warna-emas`          | `#f3ad1b` | Logo/navbar, footer, kata "ATLOF" di hero, tombol kuning, garis menu aktif |
+| `--warna-emas-terang`   | `#ffc94d` | Opsi fallback emas terang; tidak dipakai setelah warna hero disatukan |
 | `--warna-teks`          | `#1f2937` | Teks utama                                                         |
 | `--warna-teks-muda`     | `#536379` | Teks sekunder (kontras 5.49:1 di atas latar, 6.12:1 di atas putih) |
 | `--warna-latar`         | `#eef3f9` | Latar halaman                                                      |
@@ -1834,35 +1835,3 @@ Status memakai tiga pasangan warna yang sama di semua halaman (kartu barang, det
 Mapping dari nilai laporan dan `status_cs` ke tiga kelas tersebut ada di `kelasStatus()` pada `js/app.js`.
 
 Teks sekunder kecil juga diperkuat: `.lencana`, `.nama-hari`, `.serah-jenis`, `.serah-meta-label`, `.serah-info-label`, `.serah-status-badge`, dan `.footer-bawah` memakai minimal 12px; `.bantuan`, `.catatan-status`, dan `.isi-kartu` pada katalog memakai 13px. `.serah-waktu` dinaikkan ke berat 500.
-
-## 21. Riwayat revisi
-
-Revisi terakhir menyelaraskan kode dan dokumentasi:
-
-1. Kalender dimulai hari Minggu (`Min`–`Sab`).
-2. Nomor WhatsApp disembunyikan di halaman detail; hanya tombol tautan yang tampil.
-3. Tombol dan tautan informasi laporan dirapikan agar tidak keluar dari kartu.
-4. Login pengguna biasa selalu diarahkan ke `index.xhtml`.
-5. ID laporan tidak lagi ditampilkan di Dashboard CS dan info serah terima.
-6. Riwayat serah terima memakai kartu horizontal dan layout tanpa form saat selesai.
-7. Cache sesi dan render bertahap ditambahkan agar footer tidak bergeser dan isian form tidak ter-reset.
-8. Halaman memakai `meta viewport`, favicon, dan preload font; CSS responsif ditambahkan di bagian 23.
-9. Nomor urut pada kartu penerimaan dan pengembalian dihapus.
-10. Border berwarna pada kartu serah terima dihapus; garis pemisah dirapikan di bawah tanggal dan dibuat inset.
-11. Panduan menjalankan aplikasi secara lokal diperluas dari pembuatan database sampai penanganan masalah umum.
-12. `.htaccess` ditambah `AddType text/html .xhtml`, `font/woff2`, dan `image/svg+xml` untuk deployment ke shared hosting seperti InfinityFree.
-13. Font navbar tidak lagi berkedip: Poppins 500/600/700 di-inline, fallback metrik ditambahkan, preload dipindah sebelum stylesheet dan dikurangi menjadi 4 font.
-14. WA yang diisi Admin CS di form laporan ikut disinkronkan ke profil dan sesi, baik saat create maupun update.
-15. Detail laporan menampilkan **Hubungi penemu via WhatsApp** sebagai fallback bila WA layanan CS kosong, serta tombol **Atur nomor WA layanan** untuk CS kampus terkait.
-16. Beranda memiliki empty state `#tidak-ada-terbaru`; judul hero tidak memakai `<br />`; gambar kartu memakai `alt=""`.
-17. Dokumentasi pengujian diperluas dengan alur WA CS kosong dan fallback penemu.
-18. Nomor CS dari `sessionStorage` tidak lagi dipakai saat mode server; data basi dibersihkan saat sesi PHP dimuat dan saat logout. Tombol **Atur nomor WA layanan** memakai elemen khusus `#detail-atur-wa`, bukan `#detail-teams`.
-19. Garis kuning indikator menu aktif dianimasikan halus saat hover dan saat pindah halaman, dengan fallback `prefers-reduced-motion`.
-20. Jumlah barang per halaman Dashboard CS diubah dari 5 menjadi 4 agar grid dua kolom tidak meninggalkan kartu tunggal di halaman pertama.
-21. Warna disatukan ke token CSS: footer memakai biru header, teks emas di hero lebih terang, teks sekunder naik ke `#5c6a7a`, dan kartu ganjil terakhir dibuat full-width.
-22. Status diberi warna konsisten: kuning untuk menunggu, biru untuk diterima, hijau untuk selesai, dipakai di katalog, detail, Laporan Saya, Dashboard CS, dan serah terima.
-23. Badge jenis di halaman detail ikut memperbarui class warnanya (`hilang`/`ditemukan`), sehingga tidak lagi tampil abu-abu.
-24. Teks sekunder disatukan ke `#536379` dan ukuran minimal teks kecil dinaikkan ke 12px/13px agar lebih mudah dibaca.
-25. Detail titipan CS tidak lagi menampilkan dua aksi sekaligus: CS melihat **Atur nomor WA layanan**, pengguna melihat **Hubungi penemu via WhatsApp**.
-26. Perpaduan Poppins + Lora untuk prosa panjang dicoba lalu dibatalkan karena terasa kurang nyaman; konfigurasi font dikembalikan ke Poppins (navbar), IBM Plex Sans (teks UI/body), dan IBM Plex Mono (kalender/ID). Perbaikan kontras teks sekunder tetap dipertahankan.
-27. Tombol **Masuk atau daftar untuk mulai** di beranda tidak lagi mengarah ke halaman gerbang `akses_akun.xhtml`, melainkan langsung ke form `login.xhtml?tujuan=katalog.xhtml`.

@@ -572,9 +572,12 @@ if (ambil('form-daftar')) {
             var daftar = semuaAkunLokal();
             daftar[email] = akunBaru;
             simpanLokal('atlofAkunLokal', daftar);
-            simpanSesi('atlofAkun', { nama: nama, email: email, teams: teams, role: 'user' });
-            sessionStorage.setItem('atlofMasuk', 'ya');
-            window.location.href = tujuan;
+            sessionStorage.removeItem('atlofAkun');
+            sessionStorage.removeItem('atlofMasuk');
+            sessionStorage.removeItem('atlofSesiServer');
+            window.location.href = 'login.xhtml?pesan=' +
+                encodeURIComponent('Pendaftaran berhasil. Silakan masuk dengan akun yang baru dibuat.') +
+                '&email=' + encodeURIComponent(email);
         }
 
         if (modeServer) {
@@ -602,17 +605,19 @@ if (ambil('form-daftar')) {
                         pesan(data.message || 'Pendaftaran gagal.');
                         return;
                     }
-                    var user = data.user;
-                    simpanSesi('atlofAkun', {
-                        nama: user.nama,
-                        email: user.email,
-                        teams: user.teams || '',
-                        telepon: user.telepon || '',
-                        role: user.role || 'user',
-                    });
-                    sessionStorage.setItem('atlofMasuk', 'ya');
-                    sessionStorage.setItem('atlofSesiServer', 'ya');
-                    window.location.href = data.redirect || tujuan;
+                    sessionStorage.removeItem('atlofAkun');
+                    sessionStorage.removeItem('atlofMasuk');
+                    sessionStorage.removeItem('atlofSesiServer');
+                    if (modeServer && window.fetch) {
+                        fetch('logout.php', {
+                            method: 'POST',
+                            headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                            keepalive: true
+                        });
+                    }
+                    window.location.href = data.redirect || ('login.xhtml?pesan=' +
+                        encodeURIComponent('Pendaftaran berhasil. Silakan masuk dengan akun yang baru dibuat.') +
+                        '&email=' + encodeURIComponent(email));
                 })
                 .catch(function () {
                     fallbackDaftarOffline();
@@ -634,6 +639,10 @@ if (ambil('form-login')) {
     }
     if (paramUrl.has('pesan')) {
         pesan(paramUrl.get('pesan'));
+    }
+    // Email hasil pendaftaran diisi otomatis agar cukup memasukkan password.
+    if (paramUrl.has('email') && ambil('email')) {
+        ambil('email').value = paramUrl.get('email');
     }
 
     ambil('form-login').onsubmit = function (event) {

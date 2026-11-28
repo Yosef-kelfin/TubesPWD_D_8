@@ -62,7 +62,6 @@ $email      = trim($input['email'] ?? '');
 $teams      = trim($input['teams'] ?? '');
 $password   = $input['password'] ?? '';
 $konfirmasi = $input['konfirmasi'] ?? '';
-$tujuan     = trim($input['tujuan'] ?? 'index.xhtml');
 
 // Validasi
 if ($nama === '' || $email === '' || $teams === '' || $password === '' || $konfirmasi === '') {
@@ -110,16 +109,10 @@ if (!mysqli_stmt_execute($insertStmt)) {
 $userId = mysqli_insert_id($conn);
 mysqli_stmt_close($insertStmt);
 
-// Set sesi otomatis setelah daftar
-session_regenerate_id(true);
-$_SESSION['is_logged_in'] = true;
-$_SESSION['user_id']      = $userId;
-$_SESSION['nama']         = $nama;
-$_SESSION['email']        = $emailLower;
-$_SESSION['role']         = $role;
-$_SESSION['kampus_cs']    = null;
-$_SESSION['teams']        = $teams;
-$_SESSION['telepon']      = '';
+// Pendaftaran tidak langsung masuk. Pengguna diarahkan ke form login dengan
+// email sudah terisi, lalu memasukkan password akun yang baru dibuat.
+$pesanSukses = 'Pendaftaran berhasil. Silakan masuk dengan akun yang baru dibuat.';
+$redirect = 'login.xhtml?pesan=' . urlencode($pesanSukses) . '&email=' . urlencode($emailLower);
 
 $userData = [
     'id'        => $userId,
@@ -131,4 +124,4 @@ $userData = [
     'telepon'   => ''
 ];
 
-kirimResponDaftar('success', 'Pendaftaran berhasil! Selamat datang di ATLOF.', ['user' => $userData], $tujuan);
+kirimResponDaftar('success', $pesanSukses, ['user' => $userData], $redirect);
