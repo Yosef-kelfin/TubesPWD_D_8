@@ -1,0 +1,17 @@
+ATLOF - Catatan Frontend (Legacy)
+=================================
+
+Panduan lengkap aplikasi sudah digabung ke README.md.
+
+File ini dipertahankan hanya sebagai penanda lama. Gunakan README.md untuk:
+
+- Cara menjalankan Apache, MySQL, dan import database (bagian 3).
+- Akun uji Admin CS dan pengguna (bagian 4).
+- Struktur database dan endpoint PHP (bagian 5-10).
+- Alur komunikasi frontend-backend dan serah terima (bagian 6 dan 9).
+- Panduan pengujian cepat (bagian 13).
+- Referensi class CSS dan ID halaman (bagian 15-16).
+
+Catatan: akun offline cs1@atlof.test sampai cs4@atlof.test dengan password
+ATLOFcs2026! hanya berlaku untuk mode file:// (fallback). Untuk login ke
+database lewat Apache, gunakan akun di README.md bagian 4.

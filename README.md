@@ -83,6 +83,7 @@ ATLOF_Frontend_Revisi_5/
 │   ├── Poppins-500-latin.woff2
 │   ├── Poppins-600-latin.woff2
 │   ├── Poppins-700-latin.woff2
+│   ├── SpaceGrotesk-latin.woff2
 │   ├── IBMPlexSans-latin.woff2
 │   ├── IBMPlexMono-400-latin.woff2
 │   └── IBMPlexMono-600-latin.woff2
@@ -1766,9 +1767,10 @@ Notifikasi gagal yang dibuat `app.js`:
 
 ### 20.3 Font
 
-Konfigurasi final: **7 file font** di `fonts/` — IBM Plex Sans, Poppins 400/500/600/700, dan IBM Plex Mono 400/600. Empat di-preload (IBM Plex Sans, Poppins 400, IBM Plex Mono 400/600); tiga lainnya (Poppins 500/600/700) sudah inline di CSS sehingga tidak dimuat terpisah.
+Konfigurasi final: **8 file font** di `fonts/` — Space Grotesk, IBM Plex Sans, Poppins 400/500/600/700, dan IBM Plex Mono 400/600. Lima di-preload (Space Grotesk, IBM Plex Sans, Poppins 400, IBM Plex Mono 400/600); tiga lainnya (Poppins 500/600/700) sudah inline di CSS sehingga tidak dimuat terpisah.
 
-- **IBM Plex Sans** dipakai untuk teks UI/body melalui `--font-display` dan `--font-body`: judul, paragraf, label, dan nilai.
+- **Space Grotesk** dipakai untuk teks besar/judul melalui `--font-display`: `h1`–`h4`, judul hero, label kalender, dan angka statistik Dashboard CS. File variable `SpaceGrotesk-latin.woff2` mencakup berat 300–700.
+- **IBM Plex Sans** dipakai untuk teks UI/body melalui `--font-body`: paragraf, label, dan nilai.
 - **Poppins** dipakai untuk navbar melalui `--font-navbar`: logo, menu navigasi, dan tombol Masuk/Daftar/Keluar di header.
     - Weight **500, 600, dan 700** di-inline sebagai `data:font/woff2;base64,...` di `css/style.css`. Navbar tidak melakukan request font terpisah, sehingga tidak ada perubahan font yang terlihat saat halaman pertama dibuka.
     - Weight **400** tetap memakai `fonts/Poppins-400-latin.woff2` dan di-preload.
@@ -1776,7 +1778,7 @@ Konfigurasi final: **7 file font** di `fonts/` — IBM Plex Sans, Poppins 400/50
 - **IBM Plex Mono** dipakai untuk kalender, ID, dan metadata teknis melalui `--font-mono`.
 - Percobaan memakai **Lora** untuk prosa panjang sudah dibatalkan karena perpaduannya terasa kurang nyaman di aplikasi ini; file Lora sudah dihapus.
 - Semua `@font-face` memakai `font-display: swap`, bukan `optional` atau `block`: teks tidak pernah kosong, tidak permanen memakai fallback, dan tidak mengalami FOIT.
-- Tag `<link rel="preload" ... as="font" type="font/woff2" crossorigin="anonymous">` diletakkan **sebelum** stylesheet dan hanya untuk 4 font yang masih dimuat lewat file: IBM Plex Sans, Poppins 400, IBM Plex Mono 400, dan IBM Plex Mono 600.
+- Tag `<link rel="preload" ... as="font" type="font/woff2" crossorigin="anonymous">` diletakkan **sebelum** stylesheet dan hanya untuk 5 font yang masih dimuat lewat file: Space Grotesk, IBM Plex Sans, Poppins 400, IBM Plex Mono 400, dan IBM Plex Mono 600.
 
 ### 20.4 Tipografi daftar identitas profil
 
@@ -1804,7 +1806,7 @@ Aturan responsif berada di bagian 23 `css/style.css` dengan breakpoint berikut:
 
 - Semua halaman memakai `<meta name="viewport" content="width=device-width, initial-scale=1" />`.
 - Favicon memakai `images/logo-atlof-ikon.svg`.
-- IBM Plex Sans, Poppins 400, dan IBM Plex Mono 400/600 di-preload dari folder `fonts/` sebelum stylesheet. Poppins 500/600/700 tidak di-preload karena sudah inline di `css/style.css`.
+- Space Grotesk, IBM Plex Sans, Poppins 400, dan IBM Plex Mono 400/600 di-preload dari folder `fonts/` sebelum stylesheet. Poppins 500/600/700 tidak di-preload karena sudah inline di `css/style.css`.
 - `.htaccess` menetapkan `AddType text/html .xhtml`, `font/woff2`, dan `image/svg+xml` agar shared hosting tidak mengirim XHTML sebagai `text/plain`.
 - Placeholder gambar barang tersedia di `images/placeholder.png` dan `images/ph-<kategori>.png`.
 
