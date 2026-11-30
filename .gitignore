@@ -8,3 +8,4 @@ vendor/
 composer.json
 composer.lock
 pint.json
+PANDUAN_BACKEND_LOGIN.md
