@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="id" lang="id">
+    <head>
+        <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Dashboard CS - ATLOF</title>
+        <link rel="icon" type="image/svg+xml" href="images/logo-atlof-ikon.svg" />
+        <link rel="preload" href="fonts/IBMPlexSans-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous" />
+        <link rel="preload" href="fonts/Poppins-400-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous" />
+        <link rel="preload" href="fonts/IBMPlexMono-400-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous" />
+        <link rel="preload" href="fonts/IBMPlexMono-600-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous" />
+        <link rel="stylesheet" type="text/css" href="css/style.css" />
+    </head>
+
+    <body>
+        <div class="header-utama">
+            <div class="container navbar">
+                <div class="logo">
+                    <img src="images/logo-atlof-ikon.svg" alt="" />
+                    <span>
+                        ATLOF
+                        <small>Atma Lost &amp; Found</small>
+                    </span>
+                </div>
+                <div class="menu-links">
+                    <a href="index.xhtml">Beranda</a>
+                    <a href="katalog.xhtml">Katalog</a>
+                    <a href="buat_laporan.xhtml">Buat Laporan</a>
+                    <a href="laporan_saya.xhtml">Laporan Saya</a>
+                </div>
+                <div class="menu-akun" id="menu-akun">
+                    <a href="login.xhtml" class="tombol tombol-outline tombol-kecil">Masuk</a>
+                    <a href="pendaftaran.xhtml" class="tombol tombol-kuning tombol-kecil">Daftar</a>
+                </div>
+            </div>
+        </div>
+        <div class="container bagian halaman-admin dashboard-cs">
+            <div class="judul-bagian judul-dashboard">
+                <div>
+                    <h1>Dashboard CS</h1>
+                    <p class="subjudul" id="subjudul-admin">Kelola barang titipan di kampusmu.</p>
+                </div>
+                <div class="tombol-dashboard">
+                    <a href="buat_laporan.xhtml" class="tombol tombol-kuning">+ Buat laporan</a>
+                    <a href="riwayat_serah_terima.xhtml" class="tombol tombol-outline"> Riwayat serah terima </a>
+                </div>
+            </div>
+            <div class="ringkasan-admin">
+                <div class="angka-admin">
+                    <strong id="admin-total">0</strong>
+                    <span>Total barang titipan</span>
+                </div>
+                <div class="angka-admin">
+                    <strong id="admin-menunggu">0</strong>
+                    <span>Menunggu diterima</span>
+                </div>
+                <div class="angka-admin">
+                    <strong id="admin-diterima">0</strong>
+                    <span>Di CS</span>
+                </div>
+                <div class="angka-admin">
+                    <strong id="admin-selesai">0</strong>
+                    <span>Sudah dikembalikan</span>
+                </div>
+            </div>
+            <div class="panel-admin">
+                <div>
+                    <h2>Barang yang ditangani CS</h2>
+                    <p class="teks-abu">Cari dan kelola barang titipan pada kampusmu.</p>
+                </div>
+                <div class="baris-kontak-cs">
+                    <span>
+                        WhatsApp layanan:
+                        <strong id="nomor-wa-admin">Belum diatur</strong>
+                    </span>
+                    <a href="profil.xhtml" class="tombol tombol-outline tombol-kecil"> Atur di profil </a>
+                </div>
+            </div>
+            <div class="filter-dashboard">
+                <div class="cari-dashboard">
+                    <label for="cari-admin">Cari nama atau ID barang</label>
+                    <input type="text" id="cari-admin" name="cari_admin" />
+                </div>
+                <div class="status-dashboard">
+                    <label for="filter-status-admin">Filter status</label>
+                    <select id="filter-status-admin" name="filter_status_admin">
+                        <option value="semua">Semua status</option>
+                        <option value="menunggu">Menunggu diterima</option>
+                        <option value="diterima">Diterima CS</option>
+                        <option value="dikembalikan">Sudah dikembalikan</option>
+                    </select>
+                </div>
+            </div>
+            <p class="jumlah-hasil-admin" id="jumlah-hasil-admin">0 barang ditemukan</p>
+            <div id="daftar-admin" class="daftar-admin"></div>
+            <div id="kosong-admin" class="kosong" style="display: none">
+                <h2>Tidak ada barang yang sesuai</h2>
+                <p>Coba ubah kata kunci atau filter status.</p>
+            </div>
+            <div class="halaman-dashboard" id="halaman-dashboard" style="display: none">
+                <button type="button" id="admin-sebelumnya" class="tombol tombol-outline tombol-kecil">Sebelumnya</button>
+                <span id="info-halaman-admin">Halaman 1 dari 1</span>
+                <button type="button" id="admin-berikutnya" class="tombol tombol-outline tombol-kecil">Berikutnya</button>
+            </div>
+        </div>
+        <div class="footer-utama">
+            <div class="container footer-isi">
+                <div class="footer-tentang">
+                    <div class="footer-merk">
+                        <h3>ATLOF</h3>
+                    </div>
+                    <p>Atma Lost &amp; Found membantu warga kampus saling berbagi informasi tentang barang hilang dan ditemukan.</p>
+                    <span class="teks-emas">Temukan kembali, bantu kembali.</span>
+                </div>
+                <div class="footer-menu">
+                    <h4>Jelajahi ATLOF</h4>
+                    <a href="index.xhtml">Beranda</a>
+                    <a href="katalog.xhtml">Cari barang</a>
+                    <a href="buat_laporan.xhtml">Buat laporan</a>
+                    <a href="laporan_saya.xhtml">Kelola laporan</a>
+                </div>
+                <div class="footer-kampus">
+                    <div>
+                        <strong>Untuk Lingkungan Kampus</strong>
+                        <p>Universitas Atma Jaya Yogyakarta</p>
+                        <small> Kontak pelapor melalui Microsoft Teams. Pengembalian barang dilakukan dengan verifikasi kepemilikan. </small>
+                    </div>
+                </div>
+            </div>
+            <div class="container footer-bawah">
+                <span>&#169; 2026 ATLOF &#183; Atma Lost &amp; Found</span>
+            </div>
+        </div>
+        <script type="text/javascript" src="js/app.js"></script>
+    </body>
+</html>

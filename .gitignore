@@ -1,0 +1,10 @@
+design/
+qa/
+.htaccess
+vendor/
+.editorconfig
+.prettierrc.json
+.prettierignore
+composer.json
+composer.lock
+pint.json
