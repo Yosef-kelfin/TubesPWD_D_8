@@ -26,9 +26,9 @@ Cakupan:
 
 ATLOF membedakan dua peran:
 
-| Peran | Hak akses |
-|---|---|
-| `user` | Membuat laporan, melihat katalog, mengelola laporan sendiri. |
+| Peran      | Hak akses                                                                                   |
+| ---------- | ------------------------------------------------------------------------------------------- |
+| `user`     | Membuat laporan, melihat katalog, mengelola laporan sendiri.                                |
 | `admin_cs` | Mengelola barang temuan yang dititipkan di kampusnya, mencatat penerimaan dan pengembalian. |
 
 Admin CS terikat pada satu kampus melalui kolom `users.kampus_cs`. Nilainya salah satu dari:
@@ -53,16 +53,16 @@ Karena itu admin Kampus 1 hanya melihat dan mengelola barang dengan `penyimpanan
 
 ## 2. Peta File
 
-| File | Peran |
-|---|---|
-| `admin_cs.xhtml` | Halaman dashboard Admin CS: ringkasan angka, pencarian, filter, daftar barang, pagination. |
-| `serah_terima.xhtml` | Halaman kelola satu barang: info barang, form penerimaan/pengembalian, riwayat barang. |
-| `riwayat_serah_terima.xhtml` | Halaman seluruh riwayat transaksi kampus: pencarian, filter jenis, pagination. |
-| `js/app.js` | Logika frontend: ambil data, filter, render, validasi form, kirim ke server. |
-| `serah_terima.php` | API khusus serah terima: list, create, update, delete. |
-| `laporan.php` | API laporan: list, detail, create, update, delete, status, status_cs. |
-| `database/atlof_db.sql` | Skema tabel `users`, `laporan`, `serah_terima`, dan seed data. |
-| `css/style.css` | Styling dashboard, form serah terima, kartu riwayat, dan responsif. |
+| File                         | Peran                                                                                      |
+| ---------------------------- | ------------------------------------------------------------------------------------------ |
+| `admin_cs.xhtml`             | Halaman dashboard Admin CS: ringkasan angka, pencarian, filter, daftar barang, pagination. |
+| `serah_terima.xhtml`         | Halaman kelola satu barang: info barang, form penerimaan/pengembalian, riwayat barang.     |
+| `riwayat_serah_terima.xhtml` | Halaman seluruh riwayat transaksi kampus: pencarian, filter jenis, pagination.             |
+| `js/app.js`                  | Logika frontend: ambil data, filter, render, validasi form, kirim ke server.               |
+| `serah_terima.php`           | API khusus serah terima: list, create, update, delete.                                     |
+| `laporan.php`                | API laporan: list, detail, create, update, delete, status, status_cs.                      |
+| `database/atlof_db.sql`      | Skema tabel `users`, `laporan`, `serah_terima`, dan seed data.                             |
+| `css/style.css`              | Styling dashboard, form serah terima, kartu riwayat, dan responsif.                        |
 
 ---
 
@@ -101,9 +101,9 @@ atlofAkun       = { nama, email, teams, telepon, role, kampus_cs, foto }
 1. User atau Admin CS membuat laporan `ditemukan`.
 2. User memilih penyimpanan, misalnya `CS Kampus 2`.
 3. Server `laporan.php?aksi=create` mengisi:
-   - `status = 'belum_dikembalikan'`
-   - `status_cs = 'menunggu'` jika pembuat bukan admin kampus tersebut.
-   - `status_cs = 'diterima'` jika yang membuat adalah admin kampus tersebut.
+    - `status = 'belum_dikembalikan'`
+    - `status_cs = 'menunggu'` jika pembuat bukan admin kampus tersebut.
+    - `status_cs = 'diterima'` jika yang membuat adalah admin kampus tersebut.
 4. Barang muncul di dashboard admin kampus yang sesuai.
 
 ### 4.2 Admin mencatat penerimaan
@@ -114,8 +114,8 @@ atlofAkun       = { nama, email, teams, telepon, role, kampus_cs, foto }
 4. Admin mengisi nama penyerah dan keterangan opsional.
 5. `POST serah_terima.php?aksi=create` menyimpan baris `jenis = 'penerimaan'`.
 6. Server menghitung ulang status:
-   - `laporan.status_cs = 'diterima'`
-   - `laporan.status = 'belum_dikembalikan'`
+    - `laporan.status_cs = 'diterima'`
+    - `laporan.status = 'belum_dikembalikan'`
 
 ### 4.3 Admin mencatat pengembalian
 
@@ -123,8 +123,8 @@ atlofAkun       = { nama, email, teams, telepon, role, kampus_cs, foto }
 2. Admin wajib mencentang konfirmasi verifikasi kepemilikan.
 3. `POST serah_terima.php?aksi=create` menyimpan baris `jenis = 'pengembalian'`.
 4. Server menghitung ulang status:
-   - `laporan.status_cs = 'dikembalikan'`
-   - `laporan.status = 'sudah_dikembalikan'`
+    - `laporan.status_cs = 'dikembalikan'`
+    - `laporan.status = 'sudah_dikembalikan'`
 5. Form disembunyikan karena alur sudah selesai.
 
 ### 4.4 Sequence diagram
@@ -160,17 +160,17 @@ sequenceDiagram
 
 ### 5.1 Status yang dipakai
 
-| Kolom | Nilai | Arti |
-|---|---|---|
-| `laporan.status` | `masih_dicari` | Laporan barang hilang masih dicari. |
-| `laporan.status` | `sudah_ditemukan` | Barang hilang sudah ditemukan. |
-| `laporan.status` | `belum_dikembalikan` | Barang temuan belum dikembalikan. |
-| `laporan.status` | `sudah_dikembalikan` | Barang temuan sudah dikembalikan. |
-| `laporan.status_cs` | `menunggu` | Belum dicatat diterima CS. |
-| `laporan.status_cs` | `diterima` | Sudah dicatat diterima CS. |
-| `laporan.status_cs` | `dikembalikan` | Sudah dicatat dikembalikan. |
-| `serah_terima.jenis` | `penerimaan` | Catatan barang diterima CS. |
-| `serah_terima.jenis` | `pengembalian` | Catatan barang diserahkan ke pemilik. |
+| Kolom                | Nilai                | Arti                                  |
+| -------------------- | -------------------- | ------------------------------------- |
+| `laporan.status`     | `masih_dicari`       | Laporan barang hilang masih dicari.   |
+| `laporan.status`     | `sudah_ditemukan`    | Barang hilang sudah ditemukan.        |
+| `laporan.status`     | `belum_dikembalikan` | Barang temuan belum dikembalikan.     |
+| `laporan.status`     | `sudah_dikembalikan` | Barang temuan sudah dikembalikan.     |
+| `laporan.status_cs`  | `menunggu`           | Belum dicatat diterima CS.            |
+| `laporan.status_cs`  | `diterima`           | Sudah dicatat diterima CS.            |
+| `laporan.status_cs`  | `dikembalikan`       | Sudah dicatat dikembalikan.           |
+| `serah_terima.jenis` | `penerimaan`         | Catatan barang diterima CS.           |
+| `serah_terima.jenis` | `pengembalian`       | Catatan barang diserahkan ke pemilik. |
 
 ### 5.2 Urutan wajib
 
@@ -210,31 +210,31 @@ Saat laporan dihapus, semua catatan serah terima ikut terhapus karena foreign ke
 
 ### 6.1 Tabel `users`
 
-| Kolom | Tipe | Keterangan |
-|---|---|---|
-| `id` | INT PK AI | ID pengguna. |
-| `nama` | VARCHAR(100) | Nama lengkap. |
-| `email` | VARCHAR(100) UNIQUE | Email login. |
-| `password` | VARCHAR(255) | Hash password. |
-| `teams` | VARCHAR(100) | Email Microsoft Teams. |
-| `telepon` | VARCHAR(25) | Nomor WhatsApp; untuk Admin CS menjadi nomor layanan. |
-| `foto` | VARCHAR(255) | Path foto profil. |
-| `role` | ENUM('user','admin_cs') | Peran pengguna. |
-| `kampus_cs` | VARCHAR(50) | Kampus yang dikelola Admin CS. |
+| Kolom       | Tipe                    | Keterangan                                            |
+| ----------- | ----------------------- | ----------------------------------------------------- |
+| `id`        | INT PK AI               | ID pengguna.                                          |
+| `nama`      | VARCHAR(100)            | Nama lengkap.                                         |
+| `email`     | VARCHAR(100) UNIQUE     | Email login.                                          |
+| `password`  | VARCHAR(255)            | Hash password.                                        |
+| `teams`     | VARCHAR(100)            | Email Microsoft Teams.                                |
+| `telepon`   | VARCHAR(25)             | Nomor WhatsApp; untuk Admin CS menjadi nomor layanan. |
+| `foto`      | VARCHAR(255)            | Path foto profil.                                     |
+| `role`      | ENUM('user','admin_cs') | Peran pengguna.                                       |
+| `kampus_cs` | VARCHAR(50)             | Kampus yang dikelola Admin CS.                        |
 
 ### 6.2 Tabel `laporan`
 
 Kolom penting untuk serah terima:
 
-| Kolom | Tipe | Keterangan |
-|---|---|---|
-| `id` | INT PK AI | ID laporan. |
-| `user_id` | INT FK | Pembuat laporan. |
-| `jenis` | ENUM('hilang','ditemukan') | Jenis laporan. |
-| `penyimpanan` | VARCHAR(50) | `CS Kampus 1..4`, `Dibawa penemu`, atau `-`. |
-| `status` | ENUM | Status utama laporan. |
-| `status_cs` | ENUM('menunggu','diterima','dikembalikan') | Status penanganan CS. |
-| `status_cs` | NULL | Barang tidak dititipkan di CS. |
+| Kolom         | Tipe                                       | Keterangan                                   |
+| ------------- | ------------------------------------------ | -------------------------------------------- |
+| `id`          | INT PK AI                                  | ID laporan.                                  |
+| `user_id`     | INT FK                                     | Pembuat laporan.                             |
+| `jenis`       | ENUM('hilang','ditemukan')                 | Jenis laporan.                               |
+| `penyimpanan` | VARCHAR(50)                                | `CS Kampus 1..4`, `Dibawa penemu`, atau `-`. |
+| `status`      | ENUM                                       | Status utama laporan.                        |
+| `status_cs`   | ENUM('menunggu','diterima','dikembalikan') | Status penanganan CS.                        |
+| `status_cs`   | NULL                                       | Barang tidak dititipkan di CS.               |
 
 Indeks yang relevan:
 
@@ -244,16 +244,16 @@ Indeks yang relevan:
 
 ### 6.3 Tabel `serah_terima`
 
-| Kolom | Tipe | Keterangan |
-|---|---|---|
-| `id` | INT PK AI | ID catatan. |
-| `laporan_id` | INT FK | Laporan yang ditangani. |
-| `user_id` | INT FK | Admin CS yang mencatat. |
-| `kampus_cs` | VARCHAR(50) | Kampus petugas. |
-| `jenis` | ENUM('penerimaan','pengembalian') | Jenis transaksi. |
-| `nama_pihak` | VARCHAR(100) | Nama penyerah atau penerima. |
-| `catatan` | TEXT | Keterangan tambahan opsional. |
-| `waktu` | DATETIME | Waktu transaksi; diisi `NOW()` oleh server. |
+| Kolom        | Tipe                              | Keterangan                                  |
+| ------------ | --------------------------------- | ------------------------------------------- |
+| `id`         | INT PK AI                         | ID catatan.                                 |
+| `laporan_id` | INT FK                            | Laporan yang ditangani.                     |
+| `user_id`    | INT FK                            | Admin CS yang mencatat.                     |
+| `kampus_cs`  | VARCHAR(50)                       | Kampus petugas.                             |
+| `jenis`      | ENUM('penerimaan','pengembalian') | Jenis transaksi.                            |
+| `nama_pihak` | VARCHAR(100)                      | Nama penyerah atau penerima.                |
+| `catatan`    | TEXT                              | Keterangan tambahan opsional.               |
+| `waktu`      | DATETIME                          | Waktu transaksi; diisi `NOW()` oleh server. |
 
 Constraint penting:
 
@@ -314,13 +314,13 @@ erDiagram
 
 ### 7.1 Endpoint `serah_terima.php`
 
-| Metode | Endpoint | Fungsi |
-|---|---|---|
-| GET | `serah_terima.php?aksi=list` | Daftar catatan untuk kampus admin. |
-| GET | `serah_terima.php?aksi=list&laporan_id=1` | Daftar catatan untuk satu laporan. |
-| POST | `serah_terima.php?aksi=create` | Simpan penerimaan atau pengembalian baru. |
-| POST | `serah_terima.php?aksi=update` | Ubah nama pihak atau keterangan. |
-| POST | `serah_terima.php?aksi=delete` | Hapus catatan. |
+| Metode | Endpoint                                  | Fungsi                                    |
+| ------ | ----------------------------------------- | ----------------------------------------- |
+| GET    | `serah_terima.php?aksi=list`              | Daftar catatan untuk kampus admin.        |
+| GET    | `serah_terima.php?aksi=list&laporan_id=1` | Daftar catatan untuk satu laporan.        |
+| POST   | `serah_terima.php?aksi=create`            | Simpan penerimaan atau pengembalian baru. |
+| POST   | `serah_terima.php?aksi=update`            | Ubah nama pihak atau keterangan.          |
+| POST   | `serah_terima.php?aksi=delete`            | Hapus catatan.                            |
 
 ### 7.2 Autentikasi
 
@@ -361,16 +361,16 @@ Hasil dipetakan oleh `ubahCatatanSerah()` menjadi JSON:
 
 ```json
 {
-  "id": 10,
-  "id_laporan": 25,
-  "kampus_cs": "Kampus 2",
-  "email_cs": "cs2uajy@gmail.com",
-  "jenis": "penerimaan",
-  "nama_pihak": "Budi",
-  "catatan": "Kondisi baik",
-  "petugas": "Admin CS Kampus 2",
-  "waktu": "30-11-2026 10:15",
-  "nama_barang": "Tumbler biru"
+    "id": 10,
+    "id_laporan": 25,
+    "kampus_cs": "Kampus 2",
+    "email_cs": "cs2uajy@gmail.com",
+    "jenis": "penerimaan",
+    "nama_pihak": "Budi",
+    "catatan": "Kondisi baik",
+    "petugas": "Admin CS Kampus 2",
+    "waktu": "30-11-2026 10:15",
+    "nama_barang": "Tumbler biru"
 }
 ```
 
@@ -381,16 +381,16 @@ Langkah server:
 1. Pastikan request `POST`.
 2. Ambil `laporan_id`, `nama_pihak`, `catatan`, `cek_verifikasi`.
 3. Validasi:
-   - `laporan_id > 0`
-   - `nama_pihak` tidak kosong
-   - panjang `nama_pihak` maksimal 100
+    - `laporan_id > 0`
+    - `nama_pihak` tidak kosong
+    - panjang `nama_pihak` maksimal 100
 4. Ambil laporan dari database.
 5. Tolak jika laporan tidak ada (`404`).
 6. Tolak jika `laporan.penyimpanan !== 'CS ' . $kampus` (`403`).
 7. Hitung catatan yang sudah ada:
-   - belum ada penerimaan → jenis baru `penerimaan`
-   - sudah ada penerimaan, belum ada pengembalian → jenis baru `pengembalian`
-   - keduanya ada → tolak (`400`)
+    - belum ada penerimaan → jenis baru `penerimaan`
+    - sudah ada penerimaan, belum ada pengembalian → jenis baru `pengembalian`
+    - keduanya ada → tolak (`400`)
 8. Jika jenis `pengembalian`, wajib `cek_verifikasi` bernilai `1`, `on`, `true`, atau `ya`.
 9. Insert:
 
@@ -474,15 +474,15 @@ Aturan endpoint ini:
 
 ### 7.9 Kode HTTP yang dipakai
 
-| Kode | Arti |
-|---|---|
-| `200` | Berhasil. |
+| Kode  | Arti                                            |
+| ----- | ----------------------------------------------- |
+| `200` | Berhasil.                                       |
 | `400` | Input tidak valid atau aturan bisnis dilanggar. |
-| `401` | Belum login. |
-| `403` | Bukan admin, atau bukan barang kampusnya. |
-| `404` | Laporan atau catatan tidak ditemukan. |
-| `405` | Metode HTTP salah. |
-| `500` | Kesalahan database/server. |
+| `401` | Belum login.                                    |
+| `403` | Bukan admin, atau bukan barang kampusnya.       |
+| `404` | Laporan atau catatan tidak ditemukan.           |
+| `405` | Metode HTTP salah.                              |
+| `500` | Kesalahan database/server.                      |
 
 ### 7.10 Keamanan query
 
@@ -496,15 +496,15 @@ Semua query memakai `mysqli_prepare()` dan `mysqli_stmt_bind_param()`. Tidak ada
 
 Struktur utama:
 
-| Bagian | Elemen | Keterangan |
-|---|---|---|
-| Header | `.header-utama`, `.navbar`, `#menu-akun` | Header dan tombol akun. |
-| Judul | `.halaman-admin.dashboard-cs`, `#subjudul-admin` | Judul dan nama kampus. |
-| Ringkasan | `.ringkasan-admin`, `#admin-total`, `#admin-menunggu`, `#admin-diterima`, `#admin-selesai` | Empat angka ringkasan. |
-| Kontak | `.baris-kontak-cs`, `#nomor-wa-admin` | Nomor WhatsApp layanan. |
-| Filter | `#cari-admin`, `#filter-status-admin` | Pencarian dan filter status. |
-| Hasil | `#jumlah-hasil-admin`, `#daftar-admin`, `#kosong-admin` | Jumlah hasil, daftar, keadaan kosong. |
-| Pagination | `#halaman-dashboard`, `#admin-sebelumnya`, `#info-halaman-admin`, `#admin-berikutnya` | Navigasi halaman. |
+| Bagian     | Elemen                                                                                     | Keterangan                            |
+| ---------- | ------------------------------------------------------------------------------------------ | ------------------------------------- |
+| Header     | `.header-utama`, `.navbar`, `#menu-akun`                                                   | Header dan tombol akun.               |
+| Judul      | `.halaman-admin.dashboard-cs`, `#subjudul-admin`                                           | Judul dan nama kampus.                |
+| Ringkasan  | `.ringkasan-admin`, `#admin-total`, `#admin-menunggu`, `#admin-diterima`, `#admin-selesai` | Empat angka ringkasan.                |
+| Kontak     | `.baris-kontak-cs`, `#nomor-wa-admin`                                                      | Nomor WhatsApp layanan.               |
+| Filter     | `#cari-admin`, `#filter-status-admin`                                                      | Pencarian dan filter status.          |
+| Hasil      | `#jumlah-hasil-admin`, `#daftar-admin`, `#kosong-admin`                                    | Jumlah hasil, daftar, keadaan kosong. |
+| Pagination | `#halaman-dashboard`, `#admin-sebelumnya`, `#info-halaman-admin`, `#admin-berikutnya`      | Navigasi halaman.                     |
 
 `#daftar-admin` sengaja kosong. Isinya dibuat oleh JavaScript.
 
@@ -512,17 +512,17 @@ Struktur utama:
 
 ### 8.2 `serah_terima.xhtml`
 
-| Bagian | Elemen | Keterangan |
-|---|---|---|
-| Kembali | `.link-kembali` | Kembali ke dashboard. |
-| Kepala | `.serah-kepala` | Judul halaman dan tombol riwayat. |
-| Keadaan kosong | `#serah-tidak-ada` | Muncul jika barang bukan milik kampus ini. |
-| Konten | `#serah-konten` | Awalnya tersembunyi. |
-| Info barang | `#serah-nama-barang`, `#serah-status-badge`, `#serah-id-laporan`, `#serah-kampus`, `#serah-penyimpanan`, `#serah-status` | Identitas dan status barang. |
-| Form | `#form-serah-baru`, `#id-catatan-edit-baru`, `#jenis-serah-tampil`, `#nama-pihak-serah`, `#keterangan-serah-baru` | Form penerimaan/pengembalian. |
-| Verifikasi | `#konfirmasi-kembali`, `#cek-verifikasi-serah` | Hanya tampil untuk pengembalian. |
-| Tombol | `#tombol-simpan-serah`, `#batal-edit-serah` | Simpan dan batal edit. |
-| Riwayat | `#riwayat-barang-serah`, `#kosong-riwayat-barang` | Daftar catatan barang ini. |
+| Bagian         | Elemen                                                                                                                   | Keterangan                                 |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------ |
+| Kembali        | `.link-kembali`                                                                                                          | Kembali ke dashboard.                      |
+| Kepala         | `.serah-kepala`                                                                                                          | Judul halaman dan tombol riwayat.          |
+| Keadaan kosong | `#serah-tidak-ada`                                                                                                       | Muncul jika barang bukan milik kampus ini. |
+| Konten         | `#serah-konten`                                                                                                          | Awalnya tersembunyi.                       |
+| Info barang    | `#serah-nama-barang`, `#serah-status-badge`, `#serah-id-laporan`, `#serah-kampus`, `#serah-penyimpanan`, `#serah-status` | Identitas dan status barang.               |
+| Form           | `#form-serah-baru`, `#id-catatan-edit-baru`, `#jenis-serah-tampil`, `#nama-pihak-serah`, `#keterangan-serah-baru`        | Form penerimaan/pengembalian.              |
+| Verifikasi     | `#konfirmasi-kembali`, `#cek-verifikasi-serah`                                                                           | Hanya tampil untuk pengembalian.           |
+| Tombol         | `#tombol-simpan-serah`, `#batal-edit-serah`                                                                              | Simpan dan batal edit.                     |
+| Riwayat        | `#riwayat-barang-serah`, `#kosong-riwayat-barang`                                                                        | Daftar catatan barang ini.                 |
 
 `#jenis-serah-tampil` adalah input `readonly`. Nilainya diisi JS, bukan user.
 
@@ -530,13 +530,13 @@ Struktur utama:
 
 ### 8.3 `riwayat_serah_terima.xhtml`
 
-| Bagian | Elemen | Keterangan |
-|---|---|---|
-| Judul | `#keterangan-riwayat-cs` | Nama kampus. |
-| Filter | `#cari-riwayat-cs`, `#jenis-riwayat-cs` | Pencarian dan filter jenis. |
-| Jumlah | `#jumlah-riwayat-cs` | Jumlah catatan yang cocok. |
-| Daftar | `#daftar-riwayat-cs`, `#riwayat-cs-kosong` | Daftar dan keadaan kosong. |
-| Pagination | `#halaman-riwayat-cs`, `#riwayat-sebelumnya`, `#info-halaman-riwayat`, `#riwayat-berikutnya` | Navigasi halaman. |
+| Bagian     | Elemen                                                                                       | Keterangan                  |
+| ---------- | -------------------------------------------------------------------------------------------- | --------------------------- |
+| Judul      | `#keterangan-riwayat-cs`                                                                     | Nama kampus.                |
+| Filter     | `#cari-riwayat-cs`, `#jenis-riwayat-cs`                                                      | Pencarian dan filter jenis. |
+| Jumlah     | `#jumlah-riwayat-cs`                                                                         | Jumlah catatan yang cocok.  |
+| Daftar     | `#daftar-riwayat-cs`, `#riwayat-cs-kosong`                                                   | Daftar dan keadaan kosong.  |
+| Pagination | `#halaman-riwayat-cs`, `#riwayat-sebelumnya`, `#info-halaman-riwayat`, `#riwayat-berikutnya` | Navigasi halaman.           |
 
 ---
 
@@ -546,34 +546,34 @@ Semua fungsi ada di `js/app.js`.
 
 ### 9.1 Lapisan data
 
-| Fungsi | Baris | Fungsi |
-|---|---:|---|
-| `mintaJson(url, opsi)` | 92 | Pembungkus `fetch`, hasil `{ ok, data }`. |
-| `kirimData(url, data)` | 110 | POST `FormData` dengan header AJAX. |
-| `muatSesiServer()` | 125 | Sinkronisasi sesi PHP ke `sessionStorage`. |
-| `muatLaporanServer()` | 172 | Ambil `laporan.php?aksi=list` ke `cacheLaporan`. |
-| `muatSerahServer()` | 197 | Ambil `serah_terima.php?aksi=list` ke `cacheSerah`, hanya untuk admin. |
+| Fungsi                 | Baris | Fungsi                                                                 |
+| ---------------------- | ----: | ---------------------------------------------------------------------- |
+| `mintaJson(url, opsi)` |    92 | Pembungkus `fetch`, hasil `{ ok, data }`.                              |
+| `kirimData(url, data)` |   110 | POST `FormData` dengan header AJAX.                                    |
+| `muatSesiServer()`     |   125 | Sinkronisasi sesi PHP ke `sessionStorage`.                             |
+| `muatLaporanServer()`  |   172 | Ambil `laporan.php?aksi=list` ke `cacheLaporan`.                       |
+| `muatSerahServer()`    |   197 | Ambil `serah_terima.php?aksi=list` ke `cacheSerah`, hanya untuk admin. |
 
 ### 9.2 Utilitas
 
-| Fungsi | Baris | Fungsi |
-|---|---:|---|
-| `dataAkun()` | 299 | Profil dari `sessionStorage`. |
-| `adalahAdmin()` | 304 | Cek login dan `role === 'admin_cs'`. |
-| `pesan(isi)` | 234 | Toast notifikasi. |
-| `bersihkan(nilai)` | 503 | Escape HTML sebelum masuk `innerHTML`. |
-| `buatKartu(b)` | 543 | Merakit HTML kartu barang. |
-| `tampilkanBarang(id, daftar)` | 580 | Render daftar kartu ke elemen. |
+| Fungsi                        | Baris | Fungsi                                 |
+| ----------------------------- | ----: | -------------------------------------- |
+| `dataAkun()`                  |   299 | Profil dari `sessionStorage`.          |
+| `adalahAdmin()`               |   304 | Cek login dan `role === 'admin_cs'`.   |
+| `pesan(isi)`                  |   234 | Toast notifikasi.                      |
+| `bersihkan(nilai)`            |   503 | Escape HTML sebelum masuk `innerHTML`. |
+| `buatKartu(b)`                |   543 | Merakit HTML kartu barang.             |
+| `tampilkanBarang(id, daftar)` |   580 | Render daftar kartu ke elemen.         |
 
 ### 9.3 Dashboard Admin CS
 
-| Fungsi | Baris | Fungsi |
-|---|---:|---|
-| `statusCS(b)` | 1710 | Menentukan status efektif: `status_cs`, fallback ke `status`. |
-| `namaStatusCS(status)` | 1717 | Label: Menunggu diterima / Diterima CS / Sudah dikembalikan. |
-| `daftarBarangCS()` | 1725 | Filter `jenis === 'ditemukan'` dan `penyimpanan === 'CS ' + kampus_cs`. |
-| `tampilkanDashboardCS()` | 1746 | Hitung ringkasan, filter, urutkan, pagination, render. |
-| `siapkanDashboardCS()` | 1839 | Pasang event pencarian, filter, tombol halaman, lalu render. |
+| Fungsi                   | Baris | Fungsi                                                                  |
+| ------------------------ | ----: | ----------------------------------------------------------------------- |
+| `statusCS(b)`            |  1710 | Menentukan status efektif: `status_cs`, fallback ke `status`.           |
+| `namaStatusCS(status)`   |  1717 | Label: Menunggu diterima / Diterima CS / Sudah dikembalikan.            |
+| `daftarBarangCS()`       |  1725 | Filter `jenis === 'ditemukan'` dan `penyimpanan === 'CS ' + kampus_cs`. |
+| `tampilkanDashboardCS()` |  1746 | Hitung ringkasan, filter, urutkan, pagination, render.                  |
+| `siapkanDashboardCS()`   |  1839 | Pasang event pencarian, filter, tombol halaman, lalu render.            |
 
 Detail `tampilkanDashboardCS()`:
 
@@ -589,29 +589,29 @@ Detail `tampilkanDashboardCS()`:
 
 ### 9.4 Serah terima
 
-| Fungsi | Baris | Fungsi |
-|---|---:|---|
-| `semuaCatatan()` | 1869 | Ambil `cacheSerah` atau array kosong. |
-| `catatanKampusSaya()` | 1875 | Filter catatan berdasarkan `kampus_cs` admin. |
-| `cariCatatan(id)` | 1886 | Cari satu catatan di kampus sendiri. |
-| `adaCatatan(daftar, idLaporan, jenis, kecualiId)` | 1897 | Cek duplikasi jenis per laporan. |
-| `namaJenisSerah(jenis)` | 1907 | Label Penerimaan/Pengembalian. |
-| `metaSerah(label, nilai, lebarPenuh)` | 1914 | Merakit satu baris meta kartu riwayat. |
-| `barangSerahSaya(idLaporan)` | 1946 | Pastikan laporan ada di daftar titipan kampus sendiri. |
-| `riwayatUntukBarang(idLaporan)` | 1956 | Catatan satu laporan, urut terbaru. |
-| `jenisBerikutnyaSerah(daftar)` | 1976 | Mesin status: `penerimaan` → `pengembalian` → `selesai`. |
-| `tampilkanHalamanSerah()` | 1990 | Render info barang, status, form, dan riwayat. |
-| `mulaiEditSerah(idCatatan)` | 2094 | Isi form dengan catatan yang dipilih. |
-| `batalEditSerah()` | 2120 | Keluar dari mode edit. |
-| `hapusCatatanSerah(idCatatan)` | 2127 | Konfirmasi lalu hapus catatan. |
-| `siapkanHalamanSerah()` | 2167 | Baca `?id=`, pasang event, render awal. |
+| Fungsi                                            | Baris | Fungsi                                                   |
+| ------------------------------------------------- | ----: | -------------------------------------------------------- |
+| `semuaCatatan()`                                  |  1869 | Ambil `cacheSerah` atau array kosong.                    |
+| `catatanKampusSaya()`                             |  1875 | Filter catatan berdasarkan `kampus_cs` admin.            |
+| `cariCatatan(id)`                                 |  1886 | Cari satu catatan di kampus sendiri.                     |
+| `adaCatatan(daftar, idLaporan, jenis, kecualiId)` |  1897 | Cek duplikasi jenis per laporan.                         |
+| `namaJenisSerah(jenis)`                           |  1907 | Label Penerimaan/Pengembalian.                           |
+| `metaSerah(label, nilai, lebarPenuh)`             |  1914 | Merakit satu baris meta kartu riwayat.                   |
+| `barangSerahSaya(idLaporan)`                      |  1946 | Pastikan laporan ada di daftar titipan kampus sendiri.   |
+| `riwayatUntukBarang(idLaporan)`                   |  1956 | Catatan satu laporan, urut terbaru.                      |
+| `jenisBerikutnyaSerah(daftar)`                    |  1976 | Mesin status: `penerimaan` → `pengembalian` → `selesai`. |
+| `tampilkanHalamanSerah()`                         |  1990 | Render info barang, status, form, dan riwayat.           |
+| `mulaiEditSerah(idCatatan)`                       |  2094 | Isi form dengan catatan yang dipilih.                    |
+| `batalEditSerah()`                                |  2120 | Keluar dari mode edit.                                   |
+| `hapusCatatanSerah(idCatatan)`                    |  2127 | Konfirmasi lalu hapus catatan.                           |
+| `siapkanHalamanSerah()`                           |  2167 | Baca `?id=`, pasang event, render awal.                  |
 
 ### 9.5 Riwayat
 
-| Fungsi | Baris | Fungsi |
-|---|---:|---|
-| `tampilkanRiwayatCS()` | 2255 | Gabungkan catatan dengan barang, filter, pagination, render. |
-| `siapkanRiwayatCS()` | 2334 | Pasang event pencarian, filter, tombol halaman. |
+| Fungsi                 | Baris | Fungsi                                                       |
+| ---------------------- | ----: | ------------------------------------------------------------ |
+| `tampilkanRiwayatCS()` |  2255 | Gabungkan catatan dengan barang, filter, pagination, render. |
+| `siapkanRiwayatCS()`   |  2334 | Pasang event pencarian, filter, tombol halaman.              |
 
 Detail `tampilkanRiwayatCS()`:
 
@@ -626,10 +626,10 @@ Detail `tampilkanRiwayatCS()`:
 
 ### 9.6 Bootstrap
 
-| Fungsi | Baris | Fungsi |
-|---|---:|---|
-| `renderHalaman()` | 2360 | Panggil render sesuai elemen yang ada di halaman. |
-| `mulai()` | 2399 | Fase 1 cache, fase 2 sinkron server. |
+| Fungsi            | Baris | Fungsi                                            |
+| ----------------- | ----: | ------------------------------------------------- |
+| `renderHalaman()` |  2360 | Panggil render sesuai elemen yang ada di halaman. |
+| `mulai()`         |  2399 | Fase 1 cache, fase 2 sinkron server.              |
 
 `renderHalaman()` memanggil:
 
@@ -648,18 +648,18 @@ Masing-masing fungsi langsung keluar jika elemennya tidak ada. Jadi satu file JS
 3. Nama wajib diisi.
 4. Jika `idCatatanEditSerah` terisi → `aksi=update`.
 5. Jika mode baru:
-   - hitung `jenisBerikutnyaSerah()`
-   - tolak jika `selesai`
-   - wajib centang `#cek-verifikasi-serah` untuk pengembalian
-   - konfirmasi `confirm()`
-   - kirim `laporan_id`, `nama_pihak`, `catatan`, `cek_verifikasi`
+    - hitung `jenisBerikutnyaSerah()`
+    - tolak jika `selesai`
+    - wajib centang `#cek-verifikasi-serah` untuk pengembalian
+    - konfirmasi `confirm()`
+    - kirim `laporan_id`, `nama_pihak`, `catatan`, `cek_verifikasi`
 6. Kirim `POST serah_terima.php?aksi=create|update`.
 7. Jika sukses:
-   - `muatLaporanServer()`
-   - `muatSerahServer()`
-   - reset `idCatatanEditSerah`
-   - render ulang
-   - tampilkan toast sukses.
+    - `muatLaporanServer()`
+    - `muatSerahServer()`
+    - reset `idCatatanEditSerah`
+    - render ulang
+    - tampilkan toast sukses.
 
 ---
 
@@ -694,62 +694,62 @@ Status:
 
 ### 10.2 Kelas dashboard
 
-| Kelas | Fungsi |
-|---|---|
-| `.halaman-admin` | Pembungkus halaman admin. |
-| `.dashboard-cs` | Layout dashboard Admin CS. |
-| `.judul-dashboard` | Baris judul dan tombol. |
-| `.tombol-dashboard` | Grup tombol dashboard. |
-| `.ringkasan-admin` | Grid empat kartu angka. |
-| `.angka-admin` | Kartu angka ringkasan. |
-| `.panel-admin` | Baris info dan kontak CS. |
-| `.baris-kontak-cs` | Kotak nomor WhatsApp layanan. |
-| `.filter-dashboard` | Baris pencarian dan filter. |
-| `.cari-dashboard` | Kolom pencarian. |
-| `.status-dashboard` | Kolom filter status. |
-| `.jumlah-hasil-admin` | Teks jumlah hasil. |
-| `.daftar-admin` | Grid kartu barang. |
-| `.baris-admin` | Satu baris barang di dashboard. |
-| `.info-admin` | Foto dan info barang. |
-| `.kontrol-admin` | Area tombol aksi. |
-| `.halaman-dashboard` | Baris pagination. |
-| `.kosong` | Kotak keadaan kosong. |
+| Kelas                 | Fungsi                          |
+| --------------------- | ------------------------------- |
+| `.halaman-admin`      | Pembungkus halaman admin.       |
+| `.dashboard-cs`       | Layout dashboard Admin CS.      |
+| `.judul-dashboard`    | Baris judul dan tombol.         |
+| `.tombol-dashboard`   | Grup tombol dashboard.          |
+| `.ringkasan-admin`    | Grid empat kartu angka.         |
+| `.angka-admin`        | Kartu angka ringkasan.          |
+| `.panel-admin`        | Baris info dan kontak CS.       |
+| `.baris-kontak-cs`    | Kotak nomor WhatsApp layanan.   |
+| `.filter-dashboard`   | Baris pencarian dan filter.     |
+| `.cari-dashboard`     | Kolom pencarian.                |
+| `.status-dashboard`   | Kolom filter status.            |
+| `.jumlah-hasil-admin` | Teks jumlah hasil.              |
+| `.daftar-admin`       | Grid kartu barang.              |
+| `.baris-admin`        | Satu baris barang di dashboard. |
+| `.info-admin`         | Foto dan info barang.           |
+| `.kontrol-admin`      | Area tombol aksi.               |
+| `.halaman-dashboard`  | Baris pagination.               |
+| `.kosong`             | Kotak keadaan kosong.           |
 
 ### 10.3 Kelas serah terima
 
-| Kelas | Fungsi |
-|---|---|
-| `.halaman-serah` | Pembungkus halaman serah terima. |
-| `.serah-kepala` | Header gradien halaman. |
-| `.serah-kepala-teks` | Blok judul header. |
-| `.serah-info-barang` | Kartu info barang. |
-| `.serah-info-kepala` | Baris nama dan badge status. |
-| `.serah-info-grid` | Grid tiga kotak info. |
-| `.serah-info-kotak` | Satu kotak info. |
-| `.serah-info-label` | Label kecil info. |
-| `.serah-status` | Teks status dengan titik warna. |
-| `.serah-status-badge` | Badge status berbentuk pil. |
-| `.layout-serah-baru` | Grid dua kolom form dan riwayat. |
-| `.layout-serah-baru.tanpa-form` | Mode selesai: satu kolom. |
-| `.kotak-form` | Kartu form. |
-| `.kotak-daftar-serah` | Kartu riwayat barang. |
-| `.serah-list` | Wadah daftar riwayat. |
-| `.serah-kosong` | Keadaan kosong riwayat. |
-| `.serah-item` | Satu kartu catatan. |
-| `.serah-item-atas` | Bagian atas kartu catatan. |
-| `.serah-judul` | Judul dan waktu catatan. |
-| `.serah-waktu` | Waktu transaksi. |
-| `.serah-jenis` | Badge jenis transaksi. |
-| `.serah-jenis.pengembalian` | Warna hijau untuk pengembalian. |
-| `.serah-meta` | Grid metadata catatan. |
-| `.serah-meta-item` | Satu item metadata. |
-| `.serah-meta-label` | Label metadata. |
-| `.serah-meta-nilai` | Nilai metadata. |
-| `.serah-meta-item.lebar-penuh` | Item selebar dua kolom. |
-| `.serah-id` | ID laporan pada kartu riwayat. |
-| `.filter-riwayat-cs` | Grid filter riwayat. |
-| `.serah-jumlah` | Teks jumlah catatan. |
-| `.serah-pagination` | Baris pagination riwayat. |
+| Kelas                           | Fungsi                           |
+| ------------------------------- | -------------------------------- |
+| `.halaman-serah`                | Pembungkus halaman serah terima. |
+| `.serah-kepala`                 | Header gradien halaman.          |
+| `.serah-kepala-teks`            | Blok judul header.               |
+| `.serah-info-barang`            | Kartu info barang.               |
+| `.serah-info-kepala`            | Baris nama dan badge status.     |
+| `.serah-info-grid`              | Grid tiga kotak info.            |
+| `.serah-info-kotak`             | Satu kotak info.                 |
+| `.serah-info-label`             | Label kecil info.                |
+| `.serah-status`                 | Teks status dengan titik warna.  |
+| `.serah-status-badge`           | Badge status berbentuk pil.      |
+| `.layout-serah-baru`            | Grid dua kolom form dan riwayat. |
+| `.layout-serah-baru.tanpa-form` | Mode selesai: satu kolom.        |
+| `.kotak-form`                   | Kartu form.                      |
+| `.kotak-daftar-serah`           | Kartu riwayat barang.            |
+| `.serah-list`                   | Wadah daftar riwayat.            |
+| `.serah-kosong`                 | Keadaan kosong riwayat.          |
+| `.serah-item`                   | Satu kartu catatan.              |
+| `.serah-item-atas`              | Bagian atas kartu catatan.       |
+| `.serah-judul`                  | Judul dan waktu catatan.         |
+| `.serah-waktu`                  | Waktu transaksi.                 |
+| `.serah-jenis`                  | Badge jenis transaksi.           |
+| `.serah-jenis.pengembalian`     | Warna hijau untuk pengembalian.  |
+| `.serah-meta`                   | Grid metadata catatan.           |
+| `.serah-meta-item`              | Satu item metadata.              |
+| `.serah-meta-label`             | Label metadata.                  |
+| `.serah-meta-nilai`             | Nilai metadata.                  |
+| `.serah-meta-item.lebar-penuh`  | Item selebar dua kolom.          |
+| `.serah-id`                     | ID laporan pada kartu riwayat.   |
+| `.filter-riwayat-cs`            | Grid filter riwayat.             |
+| `.serah-jumlah`                 | Teks jumlah catatan.             |
+| `.serah-pagination`             | Baris pagination riwayat.        |
 
 ### 10.4 Kelas yang dibuat JavaScript
 
@@ -793,13 +793,13 @@ Serah terima:
 
 ### 10.5 Responsif
 
-| Breakpoint | Perubahan |
-|---|---|
-| `max-width: 1100px` | Kartu dari 3 kolom jadi 2 kolom. |
-| `max-width: 980px` | Header tidak sticky; menu bisa digeser. |
-| `max-width: 900px` | `.layout-serah-baru` jadi satu kolom; filter dashboard wrap; ringkasan admin 2 kolom. |
-| `max-width: 700px` | `.daftar-admin` satu kolom; `.filter-riwayat-cs` satu kolom; kontrol admin lebar penuh; pagination wrap. |
-| `max-width: 520px` | `.ringkasan-admin` satu kolom; `.serah-meta` satu kolom; tombol aksi melebar. |
+| Breakpoint          | Perubahan                                                                                                |
+| ------------------- | -------------------------------------------------------------------------------------------------------- |
+| `max-width: 1100px` | Kartu dari 3 kolom jadi 2 kolom.                                                                         |
+| `max-width: 980px`  | Header tidak sticky; menu bisa digeser.                                                                  |
+| `max-width: 900px`  | `.layout-serah-baru` jadi satu kolom; filter dashboard wrap; ringkasan admin 2 kolom.                    |
+| `max-width: 700px`  | `.daftar-admin` satu kolom; `.filter-riwayat-cs` satu kolom; kontrol admin lebar penuh; pagination wrap. |
+| `max-width: 520px`  | `.ringkasan-admin` satu kolom; `.serah-meta` satu kolom; tombol aksi melebar.                            |
 
 ---
 
@@ -884,31 +884,31 @@ tombol-kuning, tombol-outline
 
 Misalnya:
 
-| Tabel | Data |
-|---|---|
-| `users` | id 2, nama Admin CS Kampus 2, role `admin_cs`, kampus `Kampus 2` |
-| `laporan` | id 25, jenis `ditemukan`, penyimpanan `CS Kampus 2`, status `belum_dikembalikan`, status_cs `menunggu` |
-| `serah_terima` | belum ada |
+| Tabel          | Data                                                                                                   |
+| -------------- | ------------------------------------------------------------------------------------------------------ |
+| `users`        | id 2, nama Admin CS Kampus 2, role `admin_cs`, kampus `Kampus 2`                                       |
+| `laporan`      | id 25, jenis `ditemukan`, penyimpanan `CS Kampus 2`, status `belum_dikembalikan`, status_cs `menunggu` |
+| `serah_terima` | belum ada                                                                                              |
 
 Setelah admin mencatat penerimaan:
 
-| Kolom | Nilai |
-|---|---|
-| `serah_terima.jenis` | `penerimaan` |
-| `serah_terima.nama_pihak` | `Budi` |
-| `serah_terima.user_id` | `2` |
-| `serah_terima.kampus_cs` | `Kampus 2` |
-| `laporan.status_cs` | `diterima` |
-| `laporan.status` | `belum_dikembalikan` |
+| Kolom                     | Nilai                |
+| ------------------------- | -------------------- |
+| `serah_terima.jenis`      | `penerimaan`         |
+| `serah_terima.nama_pihak` | `Budi`               |
+| `serah_terima.user_id`    | `2`                  |
+| `serah_terima.kampus_cs`  | `Kampus 2`           |
+| `laporan.status_cs`       | `diterima`           |
+| `laporan.status`          | `belum_dikembalikan` |
 
 Setelah admin mencatat pengembalian:
 
-| Kolom | Nilai |
-|---|---|
-| `serah_terima.jenis` | `pengembalian` |
-| `serah_terima.nama_pihak` | `Budi` |
-| `laporan.status_cs` | `dikembalikan` |
-| `laporan.status` | `sudah_dikembalikan` |
+| Kolom                     | Nilai                |
+| ------------------------- | -------------------- |
+| `serah_terima.jenis`      | `pengembalian`       |
+| `serah_terima.nama_pihak` | `Budi`               |
+| `laporan.status_cs`       | `dikembalikan`       |
+| `laporan.status`          | `sudah_dikembalikan` |
 
 Jika catatan pengembalian dihapus:
 
@@ -947,31 +947,31 @@ Jika catatan penerimaan kemudian dihapus:
 
 ## 14. Troubleshooting
 
-| Gejala | Penyebab umum | Solusi |
-|---|---|---|
-| Barang tidak muncul di dashboard | `penyimpanan` bukan persis `CS Kampus X`. | Cek nilai di tabel `laporan`. |
-| Status tetap menunggu | Belum ada catatan penerimaan. | Catat penerimaan. |
-| Pengembalian ditolak | Belum ada penerimaan atau checkbox verifikasi belum dicentang. | Catat penerimaan dulu, centang verifikasi. |
-| Data lama tidak punya `status_cs` | Laporan dibuat sebelum alur serah terima. | Fallback JS memakai `status`; catat penerimaan untuk melengkapi. |
-| Perubahan tidak terlihat | Cache `sessionStorage` masih lama. | Refresh halaman; cache akan disegarkan dari server. |
-| Admin tidak bisa mengelola | `kampus_cs` kosong atau bukan `admin_cs`. | Cek tabel `users` dan sesi login. |
-| Nomor WhatsApp kosong | `users.telepon` admin belum diisi. | Isi lewat halaman profil. |
+| Gejala                            | Penyebab umum                                                  | Solusi                                                           |
+| --------------------------------- | -------------------------------------------------------------- | ---------------------------------------------------------------- |
+| Barang tidak muncul di dashboard  | `penyimpanan` bukan persis `CS Kampus X`.                      | Cek nilai di tabel `laporan`.                                    |
+| Status tetap menunggu             | Belum ada catatan penerimaan.                                  | Catat penerimaan.                                                |
+| Pengembalian ditolak              | Belum ada penerimaan atau checkbox verifikasi belum dicentang. | Catat penerimaan dulu, centang verifikasi.                       |
+| Data lama tidak punya `status_cs` | Laporan dibuat sebelum alur serah terima.                      | Fallback JS memakai `status`; catat penerimaan untuk melengkapi. |
+| Perubahan tidak terlihat          | Cache `sessionStorage` masih lama.                             | Refresh halaman; cache akan disegarkan dari server.              |
+| Admin tidak bisa mengelola        | `kampus_cs` kosong atau bukan `admin_cs`.                      | Cek tabel `users` dan sesi login.                                |
+| Nomor WhatsApp kosong             | `users.telepon` admin belum diisi.                             | Isi lewat halaman profil.                                        |
 
 ---
 
 ## 15. Glossary
 
-| Istilah | Arti |
-|---|---|
-| **Admin CS** | Petugas customer service kampus yang mengelola barang titipan. |
-| **Titipan** | Barang temuan yang disimpan di CS kampus. |
-| **Penerimaan** | Catatan bahwa CS sudah menerima barang secara fisik. |
-| **Pengembalian** | Catatan bahwa barang sudah diserahkan ke pemilik yang terverifikasi. |
-| **`status_cs`** | Status penanganan barang dari sudut pandang CS. |
-| **`kampus_cs`** | Kampus tempat admin bertugas. |
-| **Petugas** | Admin CS yang mencatat transaksi. |
-| **Pihak** | Nama penyerah saat penerimaan, atau nama penerima saat pengembalian. |
-| **Verifikasi kepemilikan** | Pengecekan bahwa penerima benar-benar pemilik barang. |
+| Istilah                    | Arti                                                                 |
+| -------------------------- | -------------------------------------------------------------------- |
+| **Admin CS**               | Petugas customer service kampus yang mengelola barang titipan.       |
+| **Titipan**                | Barang temuan yang disimpan di CS kampus.                            |
+| **Penerimaan**             | Catatan bahwa CS sudah menerima barang secara fisik.                 |
+| **Pengembalian**           | Catatan bahwa barang sudah diserahkan ke pemilik yang terverifikasi. |
+| **`status_cs`**            | Status penanganan barang dari sudut pandang CS.                      |
+| **`kampus_cs`**            | Kampus tempat admin bertugas.                                        |
+| **Petugas**                | Admin CS yang mencatat transaksi.                                    |
+| **Pihak**                  | Nama penyerah saat penerimaan, atau nama penerima saat pengembalian. |
+| **Verifikasi kepemilikan** | Pengecekan bahwa penerima benar-benar pemilik barang.                |
 
 ---
 
