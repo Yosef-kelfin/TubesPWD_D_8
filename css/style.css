@@ -2,9 +2,21 @@
    ATLOF - CSS FRONTEND
    Pemrograman Web Dasar
 
-   File ini adalah satu-satunya stylesheet utama aplikasi. Isinya dibagi
-   menjadi beberapa bagian bernomor agar mudah dicari:
+   PENJELASAN UNTUK PEMBACA
+   ------------------------
+   File ini adalah satu-satunya stylesheet aplikasi. Semua halaman pakai
+   file yang sama. Jadi satu perubahan di sini langsung terasa di semua
+   halaman.
 
+   Cara membaca file ini:
+     - Bagian dibagi 23 nomor. Lihat daftar di bawah, lalu loncat ke nomor
+       yang sedang dicari.
+     - Komentar menjawab tiga hal: selector ini untuk apa, properti ini
+       berfungsi apa, dan kenapa nilainya begitu.
+     - Warna, font, dan jarak tidak ditulis berulang. Semuanya memakai
+       var(--nama) yang didefinisikan di :root (bagian paling atas).
+
+   Daftar isi:
      1. Header dan navigasi          13. Halaman akses akun
      2. Tombol                       14. Footer ATLOF
      3. Halaman beranda              15. Notifikasi form
@@ -18,14 +30,27 @@
     11. Katalog lanjutan             23. Aturan responsif
     12. Form laporan dan profil
 
-   Setiap aturan diberi komentar yang menjelaskan tujuan selector dan
-   fungsi properti di dalamnya. Warna, font, dan jarak memakai custom
-   property dari :root agar konsisten dan mudah diubah di satu tempat.
+   TIGA POLA YANG SERING MUNCUL
+     1. flex  -> untuk menyusun item searah (baris atau kolom).
+     2. grid  -> untuk susunan bersisa seperti kartu dan tabel.
+     3. var() -> untuk memakai token warna/font dari :root.
+
+   CONTOH CARA MENGUBAH TAMPILAN
+     - Mau ganti warna biru? Ubah --warna-primer di :root.
+     - Mau kartu lebih sempit? Ubah grid-template-columns di .grid-barang.
+     - Mau ponsel lebih rapi? Lihat bagian 23, breakpoint @media.
+
+   Hal yang sengaja dijaga: kontras teks, fokus keyboard, dan tidak ada
+   animasi berlebih kalau pengguna meminta prefers-reduced-motion.
 */
 
 /* Font IBM Plex Sans (variable font 400-700) dimuat dari folder fonts.
+"Variable font" artinya satu file font bisa dipakai untuk banyak ketebalan.
+Jadi tidak perlu unduh file terpisah untuk 400, 500, 600, dan 700.
+
 font-display: swap membuat teks langsung tampil dengan font cadangan
-sebelum file font selesai diunduh, sehingga halaman tidak blank. */
+sebelum file font selesai diunduh, sehingga halaman tidak blank.
+Setelah font asli siap, browser menggantinya tanpa menunggu lebih lama. */
 @font-face {
     font-family: 'IBM Plex Sans';
     font-style: normal;
@@ -45,8 +70,12 @@ Dipisah per weight agar browser hanya mengunduh file yang dibutuhkan. */
 }
 
 /* Poppins 500 ditanam langsung sebagai data URI base64 (bukan file terpisah).
-Tujuannya mengurangi satu request HTTP untuk teks navbar; konsekuensinya
-ukuran style.css bertambah dan baris base64 di bawah tidak boleh diubah. */
+Data URI itu font yang dikodekan menjadi teks panjang di dalam CSS.
+
+Tujuannya mengurangi satu request HTTP untuk teks navbar.
+Konsekuensinya: file style.css jadi lebih besar, tapi tidak perlu menunggu
+unduhan font terpisah. Baris base64 di bawah ini jangan diedit, karena
+sedikit saja perubahan membuat font rusak dan tidak terbaca browser. */
 @font-face {
     font-family: 'Poppins';
     font-style: normal;
@@ -96,8 +125,18 @@ dan teks teknis yang butuh huruf monospace dengan lebar seragam. */
 }
 
 /* Font fallback metrik: Arial disamakan tinggi dan lebarnya dengan Poppins.
-size-adjust, ascent-override, descent-override, dan line-gap-override
-menekan pergeseran tata letak (CLS) saat Poppins selesai dimuat. */
+
+Saat Poppins belum selesai diunduh, browser memakai Arial dulu.
+Kalau ukurannya beda, teks bisa bergeser beberapa piksel saat font asli
+masuk. Pergeseran ini disebut CLS (Cumulative Layout Shift).
+
+Empat properti di bawah menyamakan metrik Arial dengan Poppins:
+  size-adjust       -> menyesuaikan skala huruf;
+  ascent-override   -> menyamakan tinggi bagian atas huruf;
+  descent-override  -> menyamakan ruang di bawah garis dasar;
+  line-gap-override -> menyamakan jarak antarbaris.
+
+Hasilnya: perpindahan font hampir tidak terlihat. */
 @font-face {
     font-family: 'Poppins Fallback';
     src: local('Arial');
@@ -108,9 +147,18 @@ menekan pergeseran tata letak (CLS) saat Poppins selesai dimuat. */
 }
 
 /* :root menyimpan design token global sebagai CSS custom property.
-Semua aturan lain memakai var(--nama) agar warna, font, dan jarak
-cukup diubah di satu tempat. Token dibagi menjadi: font stack,
-palet warna institusional, dan warna status laporan. */
+
+"Token" itu nilai yang diberi nama, misalnya --warna-primer.
+Semua aturan lain memakai var(--warna-primer), bukan menulis #0b467a
+berulang kali. Kalau mau ganti warna, cukup ubah di sini satu kali.
+
+Token dibagi tiga kelompok:
+  1. font stack -> urutan font cadangan kalau font utama tidak ada;
+  2. palet institusional -> biru ATLOF, emas, teks, dan latar;
+  3. warna status -> dibuat bertiga: latar, teks, dan garis tepi.
+
+Kenapa status dibuat bertiga? Supaya badge tetap enak dibaca.
+Latar muda + teks gelap + border tipis = kontras yang cukup. */
 :root {
     --font-display: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
     --font-body: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
@@ -132,8 +180,15 @@ palet warna institusional, dan warna status laporan. */
 
     /* Status: kuning = menunggu, biru = diterima, hijau = selesai. */
     /* Warna status dibuat sepasang (latar, teks, garis tepi) supaya badge
-    menunggu/diterima/selesai konsisten di seluruh halaman:
-    kuning = menunggu, biru = diterima, hijau = selesai. */
+    menunggu/diterima/selesai konsisten di seluruh halaman.
+
+    Makna warnanya:
+      kuning  = masih proses / belum ada tindak lanjut;
+      biru    = sudah diterima CS / sedang ditangani;
+      hijau   = selesai, barang sudah kembali ke pemilik.
+
+    Token ini dipakai oleh .lencana, .serah-status-badge, dan .serah-status.
+    Jadi kalau warna diubah di sini, semua halaman ikut berubah. */
     --status-menunggu-latar: #fff7e6;
     --status-menunggu-teks: #9a6700;
     --status-menunggu-border: #f0d19a;
@@ -146,16 +201,27 @@ palet warna institusional, dan warna status laporan. */
 }
 
 /* Semua elemen memakai border-box: padding dan border dihitung ke dalam
-width/height sehingga perhitungan grid dan lebar 100% tidak meluber. */
+width/height sehingga perhitungan grid dan lebar 100% tidak meluber.
+
+Contoh: kalau lebar 100px, padding 10px, border 1px:
+  - tanpa border-box -> total lebar 122px (bisa melebihi wadah);
+  - dengan border-box -> total tetap 100px, isi dalamnya yang menyusut.
+Itu sebabnya aturan ini dipakai global. */
 * {
     box-sizing: border-box;
 }
 
-/* body menjadi flex column setinggi minimal satu viewport. min-height:
-100vh + margin-top:auto pada footer membuat footer selalu menempel di
-bawah walau konten halaman pendek. Margin dicabut karena jarak diatur
-oleh padding section, sedangkan font, warna, dan line-height menjadi
-nilai dasar yang diwarisi seluruh halaman. */
+/* body menjadi flex column setinggi minimal satu viewport.
+
+Trik footer menempel:
+  body  -> min-height: 100vh dan flex-direction: column;
+  footer -> margin-top: auto (lihat .footer-utama di bagian 14).
+Kalau konten pendek, sisa ruang otomatis didorong ke atas footer.
+Kalau konten panjang, footer tetap mengikuti konten normal.
+
+Margin body dicabut karena jarak diatur lewat padding tiap section.
+Font, warna, dan line-height di sini diwarisi semua elemen.
+Jadi jangan menulis ulang di setiap komponen kalau tidak perlu. */
 body {
     display: flex;
     flex-direction: column;
@@ -355,9 +421,16 @@ transition warna 180ms agar perubahan hover terasa halus. */
     transition: color 180ms ease;
 }
 
-/* Garis bawah emas dibuat sebagai pseudo-element ::after selebar tautan,
-mula-mula scaleX(0) (tak terlihat) dengan transform-origin di kiri,
-lalu dianimasikan membuka saat hover/aktif. */
+/* Garis bawah emas dibuat sebagai pseudo-element ::after selebar tautan.
+
+Kenapa pakai ::after, bukan border-bottom?
+Karena garis bisa "tumbuh" dari kiri ke kanan tanpa menggeser teks.
+Cara kerjanya:
+  awal        -> scaleX(0), jadi lebarnya nol dan tidak terlihat;
+  transform-origin: left -> titik awal pertumbuhan di sisi kiri;
+  hover/aktif -> scaleX(1), garis terbuka penuh.
+
+transition di sini mengatur kecepatan geraknya supaya tidak kaku. */
 .menu-links a::after {
     content: '';
     position: absolute;
@@ -435,10 +508,19 @@ garis tepi putih transparan agar menyatu dengan header biru. */
 /* ================= TOMBOL =================
 Satu kelas dasar (.tombol) dengan varian warna dan ukuran. */
 
-/* .tombol dasar: inline-flex + center merapikan ikon/teks di tengah,
-min-height 44px memenuhi target sentuh, border transparan 1px agar
-varian tidak menggeser ukuran, radius 10px, padding 10x18, teks tebal
-14px, cursor pointer, dan transisi warna/shadow 0.2s. */
+/* .tombol dasar: satu gaya untuk semua tombol, lalu divariasi pakai kelas
+tambahan seperti .tombol-kuning atau .tombol-outline.
+
+Penjelasan pilihan propertinya:
+  inline-flex + center -> ikon dan teks selalu sejajar di tengah;
+  min-height 44px      -> target sentuh nyaman di ponsel;
+  border 1px transparan -> kalau varian memberi warna border, ukuran
+                           tombol tidak berubah;
+  radius 10px          -> sudut melengkung;
+  padding 10px 18px    -> ruang dalam tombol;
+  transition 0.2s      -> perubahan warna halus, tidak mendadak.
+
+Jadi kalau mau menambah varian tombol, cukup tambahkan kelas baru. */
 .tombol {
     display: inline-flex;
     align-items: center;
@@ -591,7 +673,14 @@ bayangan biru lembut, serta transisi shadow/transform. */
 }
 
 /* Hover kartu: bayangan lebih tegas dan kartu terangkat 2px
-(translateY(-2px)) sebagai isyarat kartu dapat dibuka. */
+(translateY(-2px)) sebagai isyarat kartu dapat dibuka.
+
+Kenapa naiknya cuma 2px?
+Supaya efeknya terasa halus, bukan mengganggu. Bayangan yang lebih gelap
+juga membantu mata menangkap bahwa kartu sedang "aktif".
+
+Efek ini dinonaktifkan di dalam .kartu-kelola supaya tidak ada bingkai
+atau gerakan ganda saat kartu dipakai di halaman Laporan Saya. */
 .kartu-barang:hover {
     box-shadow: 0 8px 24px rgba(10, 88, 150, 0.15);
     transform: translateY(-2px);
@@ -747,7 +836,13 @@ menyusut di dalam flex tanpa memaksa wadah melebar. */
 }
 
 /* Layout katalog dua kolom: panel filter tetap 245px dan daftar barang
-mengisi sisa lebar (minmax(0,1fr) mencegah overflow). */
+mengisi sisa lebar.
+
+Kenapa minmax(0, 1fr) dan bukan sekadar 1fr?
+Karena 1fr memiliki batas bawah otomatis sebesar isi terkecil.
+Kalau ada teks panjang atau gambar besar, kolom bisa memaksa halaman
+melebar. minmax(0, 1fr) mengizinkan kolom menyusut sampai 0, jadi
+tidak pernah meluber. Pola ini dipakai di banyak grid lain juga. */
 .layout-katalog {
     display: grid;
     grid-template-columns: 245px minmax(0, 1fr);
@@ -768,9 +863,16 @@ latar putih, garis tipis, radius 13px, padding 26px, bayangan lembut. */
     box-shadow: 0 4px 18px rgba(10, 88, 150, 0.06);
 }
 
-/* Panel filter menempel (sticky) 90px dari atas saat halaman digulir,
-tingginya dibatasi sisa viewport dan dapat digulir sendiri bila filter
-lebih panjang dari layar. */
+/* Panel filter menempel (sticky) 90px dari atas saat halaman digulir.
+
+Kenapa 90px?
+Karena header tinggi sekitar 68px. Jarak 90px memberi ruang napas
+supaya panel tidak menempel tepat di bawah header.
+
+max-height: calc(100vh - 105px) membatasi tinggi panel dengan sisa layar.
+Kalau daftar filter lebih panjang, panel bisa digulir sendiri.
+Pada layar <= 900px, sticky ini sengaja dimatikan supaya filter tidak
+memakan ruang. Lihat bagian 23. */
 .panel-filter {
     position: sticky;
     top: 90px;
@@ -895,7 +997,15 @@ textarea:focus {
 }
 
 /* :focus-visible memberi outline lebih tebal (3px) khusus navigasi
-keyboard pada input, tautan, dan tombol demi aksesibilitas. */
+keyboard pada input, tautan, dan tombol demi aksesibilitas.
+
+Bedanya dengan :focus:
+  :focus muncul juga saat elemen diklik mouse;
+  :focus-visible hanya muncul saat fokus lewat keyboard (Tab).
+
+Jadi pengguna mouse tidak terganggu outline tebal, tetapi pengguna
+keyboard tetap tahu elemen mana yang sedang aktif. Ini bagian dari
+aksesibilitas, bukan sekadar hiasan. */
 input:focus-visible,
 select:focus-visible,
 textarea:focus-visible,
@@ -1062,7 +1172,15 @@ dan transisi border/latar/shadow. */
 }
 
 /* :has(input:checked) menandai kartu yang radio-nya terpilih dengan
-garis biru, latar biru muda, dan cincin dalam (inset shadow). */
+garis biru, latar biru muda, dan cincin dalam (inset shadow).
+
+Selector :has() artinya "pilih elemen yang di dalamnya ada ...".
+Jadi baris ini membaca:
+  pilih <label> yang di dalamnya terdapat <input> dengan status checked.
+
+Dulu ini perlu JavaScript atau trik sibling (~). Sekarang CSS bisa
+langsung. Kalau browser lama tidak mendukung :has(), pilihan tetap
+berfungsi, hanya penanda visualnya yang tidak muncul. */
 .pilih-jenis label:has(input:checked) {
     border-color: var(--warna-primer-terang);
     background: #eef6fc;
@@ -1688,9 +1806,18 @@ posisinya tidak melompat ketika konten dimuat JavaScript. */
 /* ========== 15. NOTIFIKASI FORM ========== */
 
 /* ================= NOTIFIKASI FORM =================
-.pesan-form adalah toast yang menempel di kanan bawah (position:fixed),
-di atas konten lain (z-index:100), dengan lebar maksimal selebar
-viewport dikurangi margin dan cursor pointer sebagai petunjuk klik. */
+.pesan-form adalah toast yang menempel di kanan bawah (position:fixed).
+
+Elemen ini dibuat oleh fungsi pesan() di js/app.js, bukan ditulis di
+setiap halaman. Jadi CSS ini mengatur tampilannya saja.
+
+  position: fixed -> tetap di pojok walau halaman digulir;
+  z-index: 100    -> berada di atas konten lain;
+  max-width       -> tidak melebihi lebar layar dikurangi margin;
+  cursor: pointer -> memberi petunjuk bahwa toast bisa diklik.
+
+Warna hijau untuk sukses dan merah untuk gagal. Penentuan warnanya ada
+di JavaScript, bukan di sini. */
 .pesan-form {
     position: fixed;
     right: 20px;
@@ -2643,7 +2770,17 @@ dengan gap 16px. */
 }
 
 /* ================= RESPONSIF =================
-Media query menyesuaikan tata letak untuk tablet dan ponsel. */
+Media query menyesuaikan tata letak untuk tablet dan ponsel.
+
+Urutan breakpoint dan efeknya:
+  1100px -> kartu dari 3 kolom jadi 2 kolom; filter menyempit;
+  980px  -> header berhenti sticky; menu bisa digeser horizontal;
+  900px  -> katalog/detail/login jadi 1 kolom; filter tidak sticky;
+  700px  -> banyak grid jadi 1 kolom; input dibuat 16px (anti zoom iOS);
+  520px  -> satu kartu per baris; tombol aksi melebar; profil menumpuk.
+
+Aturan di bawah menimpa aturan di atas karena CSS dibaca dari atas ke
+bawah. Jadi jangan mengubah urutan blok @media ini sembarangan. */
 
 /* <= 980px: header tidak lagi sticky agar tidak memakan ruang layar;
 navbar boleh wrap; menu utama turun ke baris sendiri dan dapat
@@ -2986,7 +3123,11 @@ kolom, dan input diperbesar ke 16px agar tidak auto-zoom di iOS. */
     }
 
     /* Semua input memakai font 16px di ponsel agar Safari/iOS tidak
-    melakukan zoom otomatis saat input difokuskan. */
+    melakukan zoom otomatis saat input difokuskan.
+
+    Safari di iPhone punya kebiasaan: kalau ukuran font input < 16px,
+    halaman akan ikut diperbesar saat user mengetik. Setelah selesai,
+    tampilan bisa terasa "lompat". 16px adalah batas amannya. */
     input[type='text'],
     input[type='password'],
     input[type='file'],

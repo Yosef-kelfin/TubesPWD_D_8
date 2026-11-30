@@ -2,36 +2,76 @@
    ATLOF - JAVASCRIPT FRONTEND
    Pemrograman Web Dasar
 
-   Seluruh data utama (akun, laporan, serah terima, profil) disimpan di
-   MySQL dan diakses lewat endpoint PHP. Tidak ada lagi penyimpanan data
-   di localStorage. sessionStorage hanya dipakai sebagai cache sesi dan
-   cache render sementara agar tampilan tidak bergeser saat data server
-   sedang dimuat.
+   PENJELASAN UNTUK PEMBACA
+   ------------------------
+   Anggap file ini sebagai "otak" yang dipakai bersama oleh semua halaman.
+   File ini TIDAK menyimpan data penting di browser. Data asli ada di MySQL.
+   Cara berbicara dengan MySQL adalah lewat file PHP, misalnya laporan.php.
+   JavaScript hanya meminta data, lalu menggambarnya ke layar.
 
-   Alur kerja file ini:
+   Kenapa sessionStorage tetap dipakai?
+   sessionStorage hanya berfungsi sebagai "foto sementara" dari data server.
+   Foto ini dipakai saat halaman baru dibuka supaya tampilan tidak kosong
+   atau bergeser menunggu fetch selesai. Kalau tab browser ditutup, foto ini
+   ikut hilang. Itu sebabnya sessionStorage bukan tempat menyimpan akun asli.
+
+   localStorage sudah tidak dipakai untuk data akun. Baris yang memanggil
+   localStorage.removeItem() hanya membersihkan sisa data dari versi lama.
+
+   ALUR KERJA (baca sesuai nomor ini)
      1. Lapisan data  : mintaJson, kirimData, muatSesi/Laporan/SerahServer.
-     2. Utilitas      : ambil, teks, pesan, escape HTML, format tanggal.
+        Semua request PHP lewat fetch. Hasil selalu { ok, data }.
+     2. Utilitas      : ambil, teks, pesan, bersihkan, tanggalBenar.
+        Ini "alat bantu" kecil yang dipakai hampir semua bagian.
      3. Akun & akses  : sesi, login, daftar, logout, penjaga halaman.
+        Menentukan siapa boleh membuka halaman apa.
      4. Halaman user  : beranda, katalog, detail, laporan saya, profil.
      5. Halaman admin : dashboard CS, serah terima, riwayat serah terima.
      6. Bootstrap     : renderHalaman dan mulai (dua fase render).
 
-   Setiap fungsi dan blok logika penting diberi komentar agar alur data
-   dan aturan validasi mudah dipahami saat membaca maupun mengubah kode.
+   DUA FASE RENDER (penting!)
+     Fase 1: gambar halaman secepatnya dari cache sessionStorage.
+     Fase 2: ambil data terbaru dari server, lalu gambar ulang hanya
+             jika datanya benar-benar berubah.
+     Tujuannya: posisi footer tidak melompat dan form yang sedang diketik
+     tidak ikut ter-reset.
+
+   ATURAN EMAS SAAT MENGUBAH KODE
+     - Setiap teks dari user atau database wajib lewat bersihkan() sebelum
+       masuk ke innerHTML. Ini mencegah XSS.
+     - Setiap perubahan data wajib ditulis ke server (PHP/MySQL), bukan
+       hanya ke browser.
+     - Sebelum edit/hapus/ubah status, cek dulu kepemilikan datanya.
+     - Fungsi render selalu aman kalau elemen yang dicari tidak ada.
+       Satu file JS dipakai semua halaman, jadi ini wajib.
+
+   Catatan gaya kode: sengaja memakai var, function biasa, dan Promise .then
+   supaya kompatibel dengan browser lama dan dokumen XHTML Strict.
 */
 
 // ========================================================
 // LAPISAN DATA SERVER
-// Fungsi-fungsi di bawah menjadi jembatan antara UI dan endpoint PHP.
-// Semua permintaan memakai fetch dan mengembalikan objek { ok, data }
-// agar pemanggil dapat memeriksa status HTTP dan isi JSON sekaligus.
+// --------------------------------------------------------
+// "Endpoint" itu sekadar alamat PHP yang bisa dihubungi dari JavaScript.
+// Contoh: laporan.php?aksi=list artinya "tolong kirim daftar laporan".
+//
+// Semua komunikasi lewat fetch(). fetch() mengembalikan Promise, jadi
+// hasilnya dibaca di .then(), bukan langsung dipakai.
+//
+// Kenapa dibungkus jadi { ok, data }?
+// Karena ada dua macam kegagalan yang berbeda:
+//   1. HTTP gagal (misalnya 404 atau 500) -> ok = false.
+//   2. HTTP sukses, tapi server bilang status:'error' -> ok = true,
+//      tetapi hasil.data.status = 'error'.
+// Pemanggil wajib memeriksa keduanya. Itu sebabnya pola ini dipakai terus.
 // ========================================================
-// Cache render disimpan di sessionStorage agar render pertama memakai data
-// dari halaman sebelumnya, sehingga tinggi halaman (termasuk footer) tidak
-// bergeser setelah fetch selesai. Cache ini bukan sumber data: nilai asli
-// tetap di MySQL dan selalu disegarkan dari endpoint PHP.
+// Dua variabel ini adalah "foto sementara" hasil fetch sebelumnya.
+// null artinya: belum ada foto, jadi anggap daftar masih kosong.
+// Foto ini dipakai render pertama supaya tinggi halaman stabil.
+// Ingat: foto boleh basi, tapi selalu diganti dari server di fase 2.
 var cacheLaporan = bacaSesi('atlofCacheLaporan', null); // null = belum dimuat dari server
-// Cache serah terima memiliki pola yang sama dengan cache laporan.
+// Polanya sama persis, hanya untuk catatan serah terima Admin CS.
+// Jadi kalau cacheSerah kosong, halaman serah menampilkan keadaan kosong.
 var cacheSerah = bacaSesi('atlofCacheSerah', null); // null = belum dimuat dari server
 
 // Bersihkan sisa data akun simulasi dari versi lama. Data akun sekarang
@@ -43,9 +83,12 @@ try {
     // localStorage bisa diblokir browser; abaikan karena tidak dipakai lagi.
 }
 
-// mintaJson: pembungkus fetch yang selalu membaca body sebagai JSON.
-// Hasilnya { ok: res.ok, data: hasilJson } supaya status HTTP tidak hilang.
-// Catatan: bila server membalas bukan JSON, res.json() akan reject.
+// mintaJson: "penerjemah" untuk semua permintaan ke server.
+// Kenapa dibungkus? Supaya pemanggil tidak perlu mengulang pola
+// fetch -> res.json() -> cek res.ok di setiap tempat.
+// Kalau server mengirim balasan bukan JSON, res.json() akan error.
+// Error itu ditangkap .catch() di pemanggil, lalu pengguna melihat pesan
+// gagal, bukan halaman rusak.
 function mintaJson(url, opsi) {
     // Kirim request; opsi default {} mencegah error saat argumen kedua kosong.
     return fetch(url, opsi || {}).then(function (res) {
@@ -56,9 +99,14 @@ function mintaJson(url, opsi) {
     });
 }
 
-// kirimData: varian POST untuk mengirim FormData (termasuk file).
-// Header X-Requested-With menandai permintaan AJAX di sisi PHP, sedangkan
-// Accept memberi tahu server bahwa klien mengharapkan JSON.
+// kirimData: varian POST khusus untuk FormData.
+// FormData itu "kotak isian form" yang juga muat file foto.
+// Makanya dipakai untuk simpan laporan, simpan profil, dan serah terima.
+//
+// Dua header di bawah punya peran berbeda:
+//   X-Requested-With -> petanda untuk PHP: "ini request AJAX, bukan buka halaman".
+//   Accept           -> permintaan kita: "tolong balas dengan JSON".
+// Tanpa petanda itu, PHP bisa mengirim redirect HTML dan res.json() gagal.
 function kirimData(url, data) {
     return mintaJson(url, {
         method: 'POST',
@@ -69,7 +117,11 @@ function kirimData(url, data) {
 
 // Sesi PHP adalah sumber kebenaran saat aplikasi berjalan lewat Apache.
 // muatSesiServer: sinkronisasi awal dengan sesi PHP.
-// Aplikasi harus dibuka lewat http/https agar endpoint PHP/MySQL tersedia.
+//
+// Kenapa harus lewat http/https?
+// Kalau file .xhtml dibuka langsung dengan file://, PHP tidak jalan.
+// Akibatnya endpoint seperti cek_sesi.php tidak bisa dihubungi dan aplikasi
+// tidak bisa login. Buka lewat XAMPP/Laragon, bukan klik file langsung.
 function muatSesiServer() {
     // Ambil status login dari cek_sesi.php; cache:no-store memastikan
     // respons selalu baru dan tidak diambil dari cache browser.
@@ -124,8 +176,12 @@ function muatLaporanServer() {
         cache: 'no-store',
     })
         .then(function (hasil) {
-            // Validasi ganda: HTTP ok, status JSON 'success', dan data berupa array.
-            // Hanya data valid yang menggantikan cache dan disimpan ke sessionStorage.
+            // Tiga pemeriksaan sebelum data dipercaya:
+            //   1. hasil.ok      -> HTTP tidak error.
+            //   2. status success -> server bilang operasinya berhasil.
+            //   3. Array.isArray  -> isinya benar-benar daftar, bukan objek aneh.
+            // Kalau salah satu gagal, cache lama sengaja dibiarkan.
+            // Hanya data yang lolos ketiganya yang boleh mengganti cache.
             if (hasil.ok && hasil.data && hasil.data.status === 'success' && Array.isArray(hasil.data.data)) {
                 cacheLaporan = hasil.data.data;
                 simpanSesi('atlofCacheLaporan', cacheLaporan);
@@ -194,8 +250,10 @@ function pesan(isi) {
         };
         document.body.appendChild(kotak);
     }
-    // Heuristik warna: pesan yang tidak mengandung kata "berhasil" dianggap
-    // gagal. Ini alasan teks sukses selalu memakai kata "berhasil".
+    // Cara menentukan warna toast sengaja disederhanakan:
+    // kalau teks mengandung "berhasil", warnanya hijau; selain itu merah.
+    // Jadi jangan menulis "Data tersimpan." untuk sukses.
+    // Tambahkan kata "berhasil" supaya user tidak melihat pesan error palsu.
     var gagal = String(isi).toLowerCase().indexOf('berhasil') == -1;
     kotak.className = 'pesan-form' + (gagal ? ' gagal' : '');
     kotak.textContent = isi;
@@ -284,9 +342,18 @@ function halamanIni() {
     return url[url.length - 1] || 'index.xhtml';
 }
 
-// tujuanSebelumnya: membaca parameter ?tujuan= untuk kembali ke halaman
-// asal setelah login. Nilai divalidasi dengan regex agar hanya halaman
-// .xhtml di folder ini yang boleh dituju (mencegah open redirect).
+// tujuanSebelumnya: membaca ?tujuan= supaya setelah login user kembali
+// ke halaman yang tadi diminta, bukan selalu ke beranda.
+//
+// Kenapa pakai regex?
+// Parameter URL bisa diisi alamat jahat seperti https://situs-lain.com.
+// Kalau langsung dipakai, user bisa dikirim ke situs lain setelah login.
+// Ini disebut open redirect. Regex di bawah hanya mengizinkan pola:
+//   huruf kecil atau underscore + .xhtml
+//   lalu opsional ?id=angka
+// Contoh boleh: katalog.xhtml, detail.xhtml?id=12.
+// Contoh ditolak: https://situs-lain.com, ../admin_cs.xhtml.
+// Kalau ditolak, otomatis diganti katalog.xhtml.
 function tujuanSebelumnya() {
     var parameter = new URLSearchParams(window.location.search);
     var tujuan = parameter.get('tujuan') || 'katalog.xhtml';
@@ -308,9 +375,14 @@ function pergiKeAkses(tujuan) {
     window.location.href = 'akses_akun.xhtml?tujuan=' + encodeURIComponent(tujuan);
 }
 
-// keluar: menghapus cache sesi di browser, membersihkan sisa data lama
-// di localStorage, lalu memanggil logout.php agar sesi PHP di server juga
-// diakhiri. finally memastikan redirect tetap terjadi walau request gagal.
+// keluar: logout harus membersihkan DUA tempat sekaligus.
+//   1. Browser -> hapus penanda login dan cache di sessionStorage.
+//   2. Server  -> panggil logout.php supaya sesi PHP ikut mati.
+// Kalau hanya browser yang dibersihkan, sesi server masih hidup.
+//
+// Kenapa pakai .finally()?
+// Supaya tetap diarahkan ke beranda walau request logout gagal.
+// Jadi user tidak terjebak di halaman yang tampaknya masih login.
 function keluar() {
     sessionStorage.removeItem('atlofMasuk');
     sessionStorage.removeItem('atlofAkun');
@@ -335,8 +407,10 @@ function keluar() {
     }
 }
 
-// Cegah kunjungan langsung ke halaman khusus pengguna sebelum masuk.
-// Pemeriksaan dijalankan setelah sesi PHP selesai dimuat.
+// Cegah kunjungan langsung ke halaman khusus sebelum login.
+// Pemeriksaan dijalankan dua kali: sebelum sesi PHP dimuat dan sesudahnya.
+// Kenapa dua kali? Karena penanda di browser bisa tertinggal dari tab lama.
+//
 // halamanKhusus: halaman yang hanya boleh dibuka setelah login.
 var halamanKhusus = [
     'katalog.xhtml',
@@ -355,9 +429,13 @@ var halamanAdminSaja = ['admin_cs.xhtml', 'serah_terima.xhtml', 'riwayat_serah_t
 var sekarang = halamanIni();
 
 // cekAksesHalaman: penjaga akses terpusat.
-// - Belum login + halaman khusus -> lempar ke akses_akun.
-// - Sudah login tetapi bukan admin + halaman admin -> kembalikan ke beranda.
-// Mengembalikan false agar pemanggil menghentikan render.
+// Dua aturan yang dijaga:
+//   - Belum login membuka halaman khusus -> lempar ke akses_akun.xhtml.
+//   - User biasa membuka halaman admin -> kembalikan ke beranda.
+//
+// Fungsi ini mengembalikan false kalau halaman akan di-redirect.
+// Pemanggil lalu berhenti merender. Ini mencegah data sensitif sempat
+// muncul di layar sebelum halaman berpindah.
 function cekAksesHalaman() {
     if (!sudahMasuk() && halamanKhusus.indexOf(sekarang) != -1) {
         pergiKeAkses(sekarang + window.location.search);
@@ -415,9 +493,13 @@ function pasangTautanAkses() {
     }
 }
 
-// Ubah teks pengguna menjadi teks aman sebelum dimasukkan ke innerHTML.
-// bersihkan: escape karakter HTML (&, <, >, ") sebelum teks pengguna
-// dimasukkan ke innerHTML. Ini pertahanan utama terhadap XSS.
+// Ubah teks menjadi aman sebelum dimasukkan ke innerHTML.
+// innerHTML mengartikan teks sebagai HTML, bukan sekadar tulisan.
+// Kalau user mengetik <script>, browser bisa menjalankannya. Itu XSS.
+// bersihkan() mengganti karakter berbahaya:
+//   &  -> &amp;     <  -> &lt;     >  -> &gt;     "  -> &quot;
+// Hasilnya tetap terlihat sama di layar, tapi tidak bisa jadi perintah.
+//Semua teks dinamis wajib lewat sini sebelum dirakit jadi HTML.
 function bersihkan(nilai) {
     return String(nilai).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
@@ -776,7 +858,11 @@ for (var i = 0; i < tombolMataList.length; i++) {
 
 // Katalog: pencarian, kategori, jenis, lokasi dan status.
 // filterBarang: menerapkan pencarian teks dan semua filter katalog
-// secara AND. Pencarian mencakup nama, lokasi, dan deskripsi.
+// secara AND, bukan OR.
+// Artinya: sebuah barang harus lolos SEMUA syarat yang sedang diisi.
+// Contoh: kata "jaket" + jenis "hilang" + status "masih dicari".
+// Barang yang namanya jaket tapi statusnya selesai tetap tidak muncul.
+// Pencarian teks mencakup tiga kolom: nama, lokasi, dan deskripsi.
 function filterBarang() {
     if (!ambil('semua-barang')) return;
     var kata = ambil('cari').value.toLowerCase();
@@ -858,8 +944,16 @@ function tampilkanDetail() {
         teks('detail-tanggal', detail.tanggal);
         teks('detail-simpan', namaKampus(detail.penyimpanan));
         teks('detail-deskripsi', detail.deskripsi);
-        // Cek apakah barang dititipkan di CS kampus. Jika ya, kontak yang
-        // ditampilkan adalah kontak CS; jika tidak, kontak pelapor/penemu.
+        // Cek apakah barang dititipkan di CS kampus.
+        // Penandaannya sederhana: kolom penyimpanan diawali "CS Kampus ".
+        //
+        // Kalau dititipkan, yang dikontak adalah CS, bukan penemunya.
+        // Nomor CS diambil dari database (telepon_cs), bukan dari teks bebas.
+        // Kalau nomor CS kosong:
+        //   - admin kampus terkait melihat tombol "atur WhatsApp";
+        //   - user biasa disarankan menghubungi penemu.
+        //
+        // Kalau tidak dititipkan, kontaknya pelapor lewat Microsoft Teams.
         var titipCS = detail.penyimpanan && detail.penyimpanan.indexOf('CS Kampus ') == 0;
         var telepon = detail.telepon || '';
         var teams = detail.teams || '';
@@ -1077,8 +1171,12 @@ function hapusLaporan(id) {
         });
 }
 
-// tanggalBenar: memvalidasi tanggal format DD-MM-YYYY dengan membuat
-// objek Date dan memastikan komponennya tidak bergeser (mis. 31-02).
+// tanggalBenar: memeriksa apakah tanggal DD-MM-YYYY benar-benar ada.
+// Kenapa tidak cukup cek angkanya?
+// new Date(2026, 1, 31) tidak error. JavaScript diam-diam menggesernya
+// menjadi 3 Maret 2026. Itu sebabnya hasil Date dibandingkan lagi dengan
+// tahun, bulan, dan hari yang diminta. Kalau berbeda, tanggal ditolak.
+// Contoh ditolak: 31-02-2026, 00-01-2026, 32-12-2026.
 function tanggalBenar(input) {
     var bagian = input.split('-');
     if (bagian.length != 3) return false;
@@ -1296,6 +1394,9 @@ function aturFormLaporan(idForm) {
         var foto = ambil('foto').files[0];
         // Validasi wajib: nama, kategori, tanggal valid, lokasi, deskripsi,
         // dan lokasi penyimpanan untuk barang temuan.
+        // Perhatikan bagian terakhir: syarat penyimpanan hanya dipaksa
+        // kalau jenisnya "ditemukan". Barang hilang tidak punya tempat
+        // titipan, jadi kolom penyimpanan sengaja diisi "-" nanti.
         if (!nama || !kategori || !tanggalBenar(tanggal) || !lokasi || !deskripsi || (jenis == 'ditemukan' && !penyimpanan)) {
             pesan('Lengkapi formulir dan pilih tanggal kejadian dari kalender.');
             return;
@@ -1598,9 +1699,14 @@ if (ambil('form-profil')) {
 // yang sedang login; admin kampus lain tidak melihat data ini.
 // ========================================================
 // Dashboard Admin CS hanya menampilkan barang yang dititipkan di kampusnya.
-// statusCS: menentukan status serah terima efektif.
-// status_cs dari server diprioritaskan; bila kosong, status laporan
-// dipakai sebagai fallback (sudah dikembalikan = dikembalikan).
+// statusCS: menentukan status yang benar-benar dipakai dashboard CS.
+// Urutan prioritasnya:
+//   1. status_cs dari server (paling akurat, hasil hitungan serah terima).
+//   2. Kalau kosong, lihat status laporan.
+//   3. Kalau laporan sudah dikembalikan, anggap "dikembalikan".
+//   4. Selain itu, anggap "menunggu".
+// Fallback ini dibutuhkan untuk laporan lama yang belum punya catatan
+// serah terima, supaya kartunya tidak hilang dari dashboard.
 function statusCS(b) {
     if (b.status_cs) return b.status_cs;
     if (b.status == 'sudah_dikembalikan') return 'dikembalikan';
@@ -1859,9 +1965,14 @@ function riwayatUntukBarang(idLaporan) {
     return hasil;
 }
 
-// jenisBerikutnyaSerah: menentukan langkah berikutnya.
-// Belum ada penerimaan -> penerimaan; sudah ada penerimaan tetapi belum
-// pengembalian -> pengembalian; keduanya ada -> selesai.
+// jenisBerikutnyaSerah: ini seperti "mesin status" untuk Admin CS.
+// Alurnya wajib berurutan dan tidak boleh dilompati:
+//   belum ada catatan apa pun -> catat penerimaan dulu;
+//   sudah diterima CS          -> baru boleh catat pengembalian;
+//   dua-duanya sudah ada      -> selesai, form disembunyikan.
+// Kenapa urutan penting? Supaya barang tidak bisa "dikembalikan" padahal
+// tidak pernah dicatat diterima. Fungsi ini juga dipakai saat validasi
+// hapus: pengembalian harus dihapus lebih dulu sebelum penerimaan.
 function jenisBerikutnyaSerah(daftar) {
     var adaPenerimaan = false;
     var adaPengembalian = false;
@@ -2271,10 +2382,20 @@ function renderHalaman() {
     siapkanRiwayatCS();
 }
 
-// mulai: titik masuk aplikasi.
-// Fase 1 merender cepat dari cache sessionStorage agar tata letak stabil,
-// fase 2 menyinkronkan sesi dan data dari server lalu render ulang bila
-// datanya berubah.
+// mulai: titik masuk aplikasi. Dipanggil di baris paling bawah file ini.
+//
+// Fase 1 (langsung):
+//   cek akses -> pasang header -> render dari cache sessionStorage.
+//   Tujuannya supaya halaman langsung terisi dan footer tidak melompat.
+//
+// Fase 2 (setelah fetch):
+//   muat sesi PHP -> muat laporan -> muat serah terima.
+//   Setelah itu data dibandingkan dengan dataAwal memakai JSON.stringify.
+//
+// Kenapa pakai JSON.stringify?
+// Karena array/objek tidak bisa dibandingkan dengan === di JavaScript.
+// Kalau isinya sama, render ulang dilewati. Ini menjaga form yang sedang
+// diketik pengguna tidak hilang karena render ulang yang tidak perlu.
 function mulai() {
     // Render pertama langsung dari cache sesi agar tata letak (termasuk posisi
     // footer) stabil pada first paint dan tidak bergeser saat data server
